@@ -1,0 +1,22 @@
+/* 森林：宽侧栏、深绿与米色衬线 */
+:root[data-skin="forest"] {
+  --accent: #3f7d5c; --accent-2: #d8c58a; --accent-soft: rgba(63,125,92,.13);
+  --radius: 14px; --radius-sm: 6px; --hero-glow: rgba(63,125,92,.18);
+  --font: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --display: "Iowan Old Style", "Songti SC", Georgia, serif;
+}
+:root[data-skin="forest"][data-theme="light"] {
+  --bg: #f0f3ea; --bg-2: #e4ead9; --surface: rgba(252,253,247,.8); --surface-solid: #fcfdf7;
+  --sidebar: rgba(236,242,228,.9); --text: #202a1d; --muted: #63705a; --faint: #98a48b;
+  --line: rgba(67,84,49,.15); --line-strong: rgba(67,84,49,.3);
+}
+:root[data-skin="forest"][data-theme="dark"] {
+  --bg: #0d140f; --bg-2: #172118; --surface: rgba(24,34,25,.76); --surface-solid: #1b271c;
+  --sidebar: rgba(10,17,11,.9); --text: #f0f4e8; --muted: #adbca1; --faint: #748468;
+  --line: rgba(211,226,191,.12); --line-strong: rgba(211,226,191,.25);
+}
+@media (min-width: 881px) {
+  :root[data-skin="forest"] .ms-shell { grid-template-columns: 280px minmax(0,1fr); }
+  :root[data-skin="forest"] .ms-hero { grid-template-columns: 1fr; }
+  :root[data-skin="forest"] .ms-now-grid { grid-template-columns: 1fr; }
+}

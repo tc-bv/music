@@ -1,0 +1,24 @@
+/* 钢青：顶部控制条、直角与冷灰蓝 */
+:root[data-skin="steel"] {
+  --accent: #5b7f9e; --accent-2: #e08348; --accent-soft: rgba(91,127,158,.12);
+  --radius: 3px; --radius-sm: 2px; --hero-glow: rgba(91,127,158,.12);
+  --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root[data-skin="steel"][data-theme="light"] {
+  --bg: #e9edf1; --bg-2: #dce3e9; --surface: rgba(249,251,253,.82); --surface-solid: #fafcfe;
+  --sidebar: rgba(232,238,243,.92); --text: #1b2730; --muted: #5d6e7b; --faint: #91a1ad;
+  --line: rgba(55,78,96,.16); --line-strong: rgba(55,78,96,.32);
+}
+:root[data-skin="steel"][data-theme="dark"] {
+  --bg: #0e1419; --bg-2: #151e25; --surface: rgba(23,33,41,.78); --surface-solid: #172129;
+  --sidebar: rgba(12,19,24,.92); --text: #eef4f8; --muted: #a8bac6; --faint: #6d808d;
+  --line: rgba(196,219,232,.12); --line-strong: rgba(196,219,232,.25);
+}
+@media (min-width: 881px) {
+  :root[data-skin="steel"] .ms-shell { grid-template-columns: 1fr; }
+  :root[data-skin="steel"] .ms-sidebar { position: relative; top: 0; height: auto; flex-direction: row; align-items: center; padding: 12px 24px; border-right: 0; border-bottom: 2px solid var(--line-strong); }
+  :root[data-skin="steel"] .ms-sidebar .ms-side-label, :root[data-skin="steel"] .ms-sidebar .ms-side-note, :root[data-skin="steel"] .ms-sidebar .ms-side-footer { display: none; }
+  :root[data-skin="steel"] .ms-side-nav { flex-direction: row; margin-left: auto; }
+  :root[data-skin="steel"] .ms-side-link { width: auto; }
+  :root[data-skin="steel"] .ms-now-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+}

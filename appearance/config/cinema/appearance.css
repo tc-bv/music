@@ -1,0 +1,26 @@
+/* 影院：幕布、金色聚光与悬浮片场 */
+:root[data-skin="cinema"] {
+  --accent: #e6b566; --accent-2: #c77dff; --accent-soft: rgba(230, 181, 102, .12);
+  --radius: 22px; --radius-sm: 12px; --hero-glow: rgba(230, 181, 102, .18);
+  --display: "Bodoni 72", "Songti SC", "Noto Serif SC", Georgia, serif;
+}
+:root[data-skin="cinema"][data-theme="light"] {
+  --bg: #f4efe5; --bg-2: #ece2d4; --surface: rgba(255, 252, 245, .76); --surface-solid: #fffdf8;
+  --sidebar: rgba(248, 241, 231, .86); --text: #251e16; --muted: #766657; --faint: #aa9781;
+  --line: rgba(92, 68, 43, .16); --line-strong: rgba(92, 68, 43, .3);
+}
+:root[data-skin="cinema"][data-theme="dark"] {
+  --bg: #0a090d; --bg-2: #15101a; --surface: rgba(26, 22, 32, .72); --surface-solid: #1a151f;
+  --sidebar: rgba(17, 13, 22, .9); --text: #fff5e3; --muted: #c0a98f; --faint: #88745e;
+  --line: rgba(255, 218, 169, .14); --line-strong: rgba(255, 218, 169, .28);
+}
+@media (min-width: 881px) {
+  :root[data-skin="cinema"] .ms-shell { grid-template-columns: 270px minmax(0, 1fr); }
+  :root[data-skin="cinema"] .ms-sidebar { top: 18px; height: calc(100vh - 36px); margin: 18px 0 18px 18px; padding: 26px 20px; border: 1px solid var(--line); border-radius: 28px; }
+  :root[data-skin="cinema"] .ms-main { max-width: 1120px; padding-top: 0; }
+  :root[data-skin="cinema"] .ms-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 22px; padding-top: 56px; }
+  :root[data-skin="cinema"] .ms-hero-copy { padding: 0; }
+  :root[data-skin="cinema"] .ms-hero-stats { justify-content: center; }
+  :root[data-skin="cinema"] .ms-search-card { width: min(740px, 100%); margin: 0 auto; }
+  :root[data-skin="cinema"] .ms-now-grid { grid-template-columns: 1fr; }
+}

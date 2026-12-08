@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="120" viewBox="0 0 260 120">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c97958"/><stop offset="1" stop-color="#e4bd82"/></linearGradient></defs>
+  <rect width="260" height="120" rx="12" fill="#1b1713"/>
+  <rect x="0" y="0" width="70" height="120" fill="#181410" stroke="#c97958" stroke-opacity=".28"/>
+  <rect x="14" y="16" width="38" height="7" rx="3" fill="#f8ebdb" opacity=".8"/><rect x="14" y="32" width="28" height="4" rx="2" fill="#c4ad98" opacity=".55"/><rect x="14" y="47" width="38" height="4" rx="2" fill="#c4ad98" opacity=".35"/>
+  <rect x="14" y="72" width="34" height="26" rx="5" fill="#2b241d" stroke="#c97958" stroke-opacity=".4"/>
+  <rect x="88" y="16" width="152" height="32" rx="5" fill="#2b241d" stroke="#c97958" stroke-opacity=".3"/><rect x="98" y="25" width="98" height="8" rx="3" fill="#f8ebdb" opacity=".8"/><rect x="98" y="37" width="68" height="4" rx="2" fill="#c4ad98" opacity=".5"/>
+  <rect x="88" y="56" width="96" height="26" rx="5" fill="#2b241d" stroke="#c97958" stroke-opacity=".3"/><rect x="88" y="90" width="152" height="18" rx="5" fill="#2b241d" stroke="#c97958" stroke-opacity=".2"/><rect x="98" y="64" width="54" height="5" rx="2" fill="#e4bd82" opacity=".7"/>
+  <text x="88" y="116" fill="#c97958" opacity=".9" font-family="Segoe UI, sans-serif" font-size="8" letter-spacing="2">ATELIER</text>
+  <text x="154" y="116" fill="#f8ebdb" opacity=".4" font-family="Segoe UI, sans-serif" font-size="6" letter-spacing="1.2">WIDE WORKBENCH</text>
+</svg>

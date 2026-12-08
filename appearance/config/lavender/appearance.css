@@ -1,0 +1,23 @@
+/* 薰衣草：右栏、雾紫与浅粉 */
+:root[data-skin="lavender"] {
+  --accent: #8367c7; --accent-2: #f2a6bd; --accent-soft: rgba(131,103,199,.13);
+  --radius: 20px; --radius-sm: 10px; --hero-glow: rgba(131,103,199,.2);
+  --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root[data-skin="lavender"][data-theme="light"] {
+  --bg: #f6f2fb; --bg-2: #ece5f7; --surface: rgba(255,255,255,.78); --surface-solid: #ffffff;
+  --sidebar: rgba(249,246,255,.9); --text: #241d33; --muted: #706287; --faint: #a99bbd;
+  --line: rgba(91,68,135,.14); --line-strong: rgba(91,68,135,.26);
+}
+:root[data-skin="lavender"][data-theme="dark"] {
+  --bg: #100d18; --bg-2: #1a1525; --surface: rgba(31,25,44,.74); --surface-solid: #201a2e;
+  --sidebar: rgba(13,10,20,.9); --text: #f5efff; --muted: #c2b3d8; --faint: #87769e;
+  --line: rgba(220,199,255,.13); --line-strong: rgba(220,199,255,.26);
+}
+@media (min-width: 881px) {
+  :root[data-skin="lavender"] .ms-shell { grid-template-columns: minmax(0,1fr) 250px; }
+  :root[data-skin="lavender"] .ms-main { order: 1; }
+  :root[data-skin="lavender"] .ms-sidebar { order: 2; border-right: 0; border-left: 1px solid var(--line); }
+  :root[data-skin="lavender"] .ms-hero { grid-template-columns: 1.1fr .9fr; }
+  :root[data-skin="lavender"] .ms-now-grid { grid-template-columns: 1fr; }
+}

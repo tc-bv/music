@@ -1,0 +1,30 @@
+/* 卡片：横向导航、堆叠卡片与薄荷色节奏 */
+:root[data-skin="deck"] {
+  --accent: #48c9c1; --accent-2: #ffd166; --accent-soft: rgba(72, 201, 193, .13);
+  --radius: 14px; --radius-sm: 8px; --hero-glow: rgba(72, 201, 193, .2);
+}
+:root[data-skin="deck"][data-theme="light"] {
+  --bg: #eef6f7; --bg-2: #dfeaed; --surface: rgba(255, 255, 255, .74); --surface-solid: #ffffff;
+  --sidebar: rgba(240, 250, 250, .86); --text: #14242a; --muted: #526d74; --faint: #8fa8ae;
+  --line: rgba(32, 80, 88, .14); --line-strong: rgba(32, 80, 88, .25);
+}
+:root[data-skin="deck"][data-theme="dark"] {
+  --bg: #071216; --bg-2: #0c1d22; --surface: rgba(13, 33, 38, .72); --surface-solid: #0e252a;
+  --sidebar: rgba(6, 17, 21, .9); --text: #e5ffff; --muted: #8fc2c8; --faint: #5d8388;
+  --line: rgba(174, 255, 247, .13); --line-strong: rgba(174, 255, 247, .26);
+}
+@media (min-width: 881px) {
+  :root[data-skin="deck"] .ms-shell { grid-template-columns: 1fr; }
+  :root[data-skin="deck"] .ms-sidebar { position: relative; top: 0; height: auto; flex-direction: row; align-items: center; gap: 22px; padding: 16px 40px; border-right: 0; border-bottom: 1px solid var(--line); }
+  :root[data-skin="deck"] .ms-sidebar .ms-side-label, :root[data-skin="deck"] .ms-sidebar .ms-side-note, :root[data-skin="deck"] .ms-sidebar .ms-side-footer { display: none; }
+  :root[data-skin="deck"] .ms-side-nav { flex-direction: row; margin-left: auto; gap: 4px; }
+  :root[data-skin="deck"] .ms-side-link { width: auto; }
+  :root[data-skin="deck"] .ms-main { max-width: 1240px; padding-top: 0; }
+  :root[data-skin="deck"] .ms-hero { grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; }
+  :root[data-skin="deck"] .ms-now-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 881px) {
+  :root[data-skin="deck"] .ms-hero { grid-template-columns: 440px minmax(0, 1fr); }
+  :root[data-skin="deck"] .ms-hero-copy { order: 2; }
+  :root[data-skin="deck"] .ms-search-card { order: 1; }
+}

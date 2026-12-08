@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="120" viewBox="0 0 260 120">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#37d0c4"/>
+      <stop offset="1" stop-color="#4e8cff"/>
+    </linearGradient>
+    <radialGradient id="r" cx=".78" cy=".22" r=".8">
+      <stop offset="0" stop-color="#37d0c4" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#061114" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="260" height="120" rx="12" fill="#061114"/>
+  <rect width="260" height="120" rx="12" fill="url(#r)"/>
+  <circle cx="65" cy="61" r="37" fill="none" stroke="#37d0c4" stroke-opacity=".45" stroke-width="1.5"/>
+  <circle cx="65" cy="61" r="26" fill="none" stroke="#e5ffff" stroke-opacity=".18" stroke-width="8"/>
+  <circle cx="65" cy="61" r="6" fill="url(#g)"/>
+  <path d="M116 42v36M132 30v48M148 46v30M164 22v57M180 38v38M196 48v27M212 31v46" stroke="url(#g)" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  <text x="116" y="100" fill="#e5ffff" opacity=".8" font-family="Segoe UI, sans-serif" font-size="9" letter-spacing="2.2">OCEAN</text>
+  <text x="116" y="111" fill="#e5ffff" opacity=".42" font-family="Segoe UI, sans-serif" font-size="6.5" letter-spacing="1.4">MUSIC SEARCHER</text>
+</svg>

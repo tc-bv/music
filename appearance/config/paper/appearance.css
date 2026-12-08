@@ -1,0 +1,47 @@
+/* 纸间：暖白纸张、黑墨与编辑排版 */
+:root[data-skin="paper"] {
+  --accent: #b34a35;
+  --accent-2: #6b5741;
+  --accent-soft: rgba(179, 74, 53, .1);
+  --radius: 4px;
+  --radius-sm: 2px;
+  --hero-glow: rgba(179, 74, 53, .09);
+  --font: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --display: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+}
+:root[data-skin="paper"][data-theme="light"] {
+  --bg: #f5f0e6;
+  --bg-2: #eee7da;
+  --surface: rgba(255, 252, 246, .72);
+  --surface-solid: #fffdf8;
+  --sidebar: rgba(248, 243, 234, .9);
+  --text: #31291f;
+  --muted: #7c705f;
+  --faint: #b3a692;
+  --line: rgba(70, 55, 35, .17);
+  --line-strong: rgba(70, 55, 35, .3);
+}
+:root[data-skin="paper"][data-theme="dark"] {
+  --bg: #1d1a16;
+  --bg-2: #29241c;
+  --surface: rgba(46, 40, 32, .7);
+  --surface-solid: #2e2921;
+  --sidebar: rgba(28, 25, 20, .88);
+  --text: #f2e9da;
+  --muted: #b7aa94;
+  --faint: #7e725f;
+  --line: rgba(235, 216, 187, .14);
+  --line-strong: rgba(235, 216, 187, .26);
+}
+:root[data-skin="paper"] .ms-search-card, :root[data-skin="paper"] .ms-player-card, :root[data-skin="paper"] .ms-track-card { box-shadow: 0 10px 0 rgba(60,45,30,.05); }
+:root[data-skin="paper"] .ms-tabs li.am-active { border-radius: 2px; }
+@media (min-width: 881px) {
+  :root[data-skin="paper"] .ms-shell { grid-template-columns: 190px minmax(0, 1fr); }
+  :root[data-skin="paper"] .ms-sidebar { gap: 24px; padding: 34px 16px; }
+  :root[data-skin="paper"] .ms-side-nav { gap: 3px; }
+  :root[data-skin="paper"] .ms-side-link { padding: 10px 8px; }
+  :root[data-skin="paper"] .ms-main { max-width: 900px; padding: 0 36px 42px; }
+  :root[data-skin="paper"] .ms-hero { grid-template-columns: 1fr; gap: 20px; padding-top: 42px; }
+  :root[data-skin="paper"] .ms-hero-copy { max-width: 700px; padding: 0; }
+  :root[data-skin="paper"] .ms-now-grid { grid-template-columns: 1fr; }
+}

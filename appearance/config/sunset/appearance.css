@@ -1,0 +1,40 @@
+/* 落日：橙红余晖、暖棕与胶片颗粒 */
+:root[data-skin="sunset"] {
+  --accent: #ff7b4f;
+  --accent-2: #ffb347;
+  --accent-soft: rgba(255, 123, 79, .13);
+  --radius: 19px;
+  --hero-glow: rgba(255, 123, 79, .22);
+}
+:root[data-skin="sunset"][data-theme="light"] {
+  --bg: #fff1e4;
+  --bg-2: #f7dfcd;
+  --surface: rgba(255, 250, 244, .74);
+  --surface-solid: #fff9f2;
+  --sidebar: rgba(255, 244, 234, .84);
+  --text: #35231c;
+  --muted: #856456;
+  --faint: #bd9c8a;
+  --line: rgba(133, 76, 54, .14);
+  --line-strong: rgba(133, 76, 54, .24);
+}
+:root[data-skin="sunset"][data-theme="dark"] {
+  --bg: #170d0a;
+  --bg-2: #24130e;
+  --surface: rgba(46, 25, 18, .7);
+  --surface-solid: #2b1812;
+  --sidebar: rgba(22, 12, 9, .88);
+  --text: #fff0e7;
+  --muted: #d0a08b;
+  --faint: #8b6353;
+  --line: rgba(255, 189, 154, .14);
+  --line-strong: rgba(255, 189, 154, .26);
+}
+:root[data-skin="sunset"] .ms-hero h1 span { background: linear-gradient(100deg, #ff7b4f, #ffcf70); -webkit-background-clip: text; background-clip: text; }
+@media (min-width: 881px) {
+  :root[data-skin="sunset"] .ms-shell { grid-template-columns: minmax(0, 1fr) 250px; }
+  :root[data-skin="sunset"] .ms-main { order: 1; max-width: 1020px; padding-left: 32px; }
+  :root[data-skin="sunset"] .ms-sidebar { order: 2; top: 0; border-right: 0; border-left: 1px solid var(--line); }
+  :root[data-skin="sunset"] .ms-hero { grid-template-columns: 1fr; gap: 18px; padding-top: 40px; }
+  :root[data-skin="sunset"] .ms-now-grid { grid-template-columns: 1fr; }
+}

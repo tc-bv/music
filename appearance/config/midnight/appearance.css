@@ -1,0 +1,45 @@
+/* 午夜：黑胶俱乐部，暖橙与玫红在暗处发光 */
+:root[data-skin="midnight"] {
+  --accent: #ff9f43;
+  --accent-2: #ff5f94;
+  --accent-soft: rgba(255, 159, 67, .13);
+  --radius: 17px;
+  --hero-glow: rgba(255, 129, 87, .2);
+  --display: "Iowan Old Style", "Songti SC", Georgia, serif;
+}
+:root[data-skin="midnight"][data-theme="light"] {
+  --bg: #fbf1e8;
+  --bg-2: #f2e3d5;
+  --surface: rgba(255, 250, 244, .76);
+  --surface-solid: #fffaf3;
+  --sidebar: rgba(255, 246, 235, .8);
+  --text: #2a1c18;
+  --muted: #80695d;
+  --faint: #b59d8e;
+  --line: rgba(103, 67, 48, .14);
+  --line-strong: rgba(103, 67, 48, .24);
+}
+:root[data-skin="midnight"][data-theme="dark"] {
+  --bg: #120e11;
+  --bg-2: #1b1215;
+  --surface: rgba(35, 24, 28, .76);
+  --surface-solid: #22181c;
+  --sidebar: rgba(18, 12, 16, .86);
+  --text: #fff1e8;
+  --muted: #b99b91;
+  --faint: #80685f;
+  --line: rgba(255, 192, 158, .14);
+  --line-strong: rgba(255, 192, 158, .25);
+}
+:root[data-skin="midnight"] .ms-search-card { border-color: rgba(255,159,67,.22); }
+@media (min-width: 881px) {
+  :root[data-skin="midnight"] .ms-shell { grid-template-columns: 1fr; }
+  :root[data-skin="midnight"] .ms-sidebar { position: relative; top: 0; height: auto; flex-direction: row; align-items: center; gap: 22px; padding: 16px 42px; border-right: 0; border-bottom: 1px solid var(--line); }
+  :root[data-skin="midnight"] .ms-sidebar .ms-side-label,
+  :root[data-skin="midnight"] .ms-sidebar .ms-side-note,
+  :root[data-skin="midnight"] .ms-sidebar .ms-side-footer { display: none; }
+  :root[data-skin="midnight"] .ms-side-nav { flex-direction: row; margin-left: auto; gap: 4px; }
+  :root[data-skin="midnight"] .ms-side-link { width: auto; }
+  :root[data-skin="midnight"] .ms-main { max-width: 1120px; padding-top: 0; }
+  :root[data-skin="midnight"] .ms-hero { grid-template-columns: 1.05fr .95fr; }
+}

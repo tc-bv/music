@@ -1,0 +1,166 @@
+{
+  "version": 2,
+  "note": "新增外观：在 appearances 里加一项，并在 config/<id>/ 放 appearance.css（可选 appearance.js），无需改 UI 代码。",
+  "appearances": [
+    {
+      "id": "aurora",
+      "name": "极光",
+      "tagline": "冷调玻璃 · 全息渐变",
+      "preview": "appearance/previews/aurora.svg",
+      "css": "appearance/config/aurora/appearance.css",
+      "js": ""
+    },
+    {
+      "id": "midnight",
+      "name": "午夜",
+      "tagline": "黑胶俱乐部 · 深色暖光",
+      "preview": "appearance/previews/midnight.svg",
+      "css": "appearance/config/midnight/appearance.css",
+      "js": ""
+    },
+    {
+      "id": "paper",
+      "name": "纸间",
+      "tagline": "编辑排版 · 暖白纸张",
+      "preview": "appearance/previews/paper.svg",
+      "css": "appearance/config/paper/appearance.css",
+      "js": ""
+    },
+    {
+      "id": "sakura",
+      "name": "樱雾",
+      "tagline": "柔粉雾面 · 春日气息",
+      "preview": "appearance/previews/sakura.svg",
+      "css": "appearance/config/sakura/appearance.css",
+      "js": ""
+    },
+    {
+      "id": "terminal",
+      "name": "终端",
+      "tagline": "青柠代码 · 数据监视器",
+      "preview": "appearance/previews/terminal.svg",
+      "css": "appearance/config/terminal/appearance.css",
+      "js": ""
+    },
+    {
+      "id": "sunset",
+      "name": "落日",
+      "tagline": "橙红余晖 · 胶片颗粒",
+      "preview": "appearance/previews/sunset.svg",
+      "css": "appearance/config/sunset/appearance.css",
+      "js": ""
+    },
+    {
+      "id": "ocean",
+      "name": "深海",
+      "tagline": "蓝绿深潜 · 冷静通透",
+      "preview": "appearance/previews/ocean.svg",
+      "css": "appearance/config/ocean/appearance.css",
+      "js": ""
+    },
+    {
+      "id": "mono",
+      "name": "墨白",
+      "tagline": "黑白极简 · 排版优先",
+      "preview": "appearance/previews/mono.svg",
+      "css": "appearance/config/mono/appearance.css",
+      "js": ""
+    },
+    {
+      "js": "",
+      "name": "影院",
+      "id": "cinema",
+      "css": "appearance/config/cinema/appearance.css",
+      "tagline": "悬浮片场 · 金色幕布",
+      "preview": "appearance/previews/cinema.svg"
+    },
+    {
+      "js": "",
+      "name": "卡片",
+      "id": "deck",
+      "css": "appearance/config/deck/appearance.css",
+      "tagline": "横向导航 · 堆叠卡片",
+      "preview": "appearance/previews/deck.svg"
+    },
+    {
+      "js": "",
+      "name": "工坊",
+      "id": "atelier",
+      "css": "appearance/config/atelier/appearance.css",
+      "tagline": "宽工作台 · 非对称陶土",
+      "preview": "appearance/previews/atelier.svg"
+    },
+    {
+      "js": "",
+      "name": "脉冲",
+      "id": "pulse",
+      "css": "appearance/config/pulse/appearance.css",
+      "tagline": "右侧栏 · 霓虹粉青",
+      "preview": "appearance/previews/pulse.svg"
+    },
+    {
+      "js": "",
+      "name": "杂志",
+      "id": "zine",
+      "css": "appearance/config/zine/appearance.css",
+      "tagline": "无侧栏 · 单栏阅读",
+      "preview": "appearance/previews/zine.svg"
+    },
+    {
+      "js": "",
+      "name": "信号",
+      "id": "signal",
+      "css": "appearance/config/signal/appearance.css",
+      "tagline": "窄控制栏 · 密集双栏",
+      "preview": "appearance/previews/signal.svg"
+    },
+    {
+      "js": "",
+      "name": "柑橘",
+      "id": "citrus",
+      "css": "appearance/config/citrus/appearance.css",
+      "tagline": "顶部导航 · 奶油橙与叶绿",
+      "preview": "appearance/previews/citrus.svg"
+    },
+    {
+      "js": "",
+      "name": "墨青",
+      "id": "ink",
+      "css": "appearance/config/ink/appearance.css",
+      "tagline": "窄侧栏 · 青灰纸面与金线",
+      "preview": "appearance/previews/ink.svg"
+    },
+    {
+      "js": "",
+      "name": "糖果",
+      "id": "candy",
+      "css": "appearance/config/candy/appearance.css",
+      "tagline": "右侧栏 · 超大圆角糖果色",
+      "preview": "appearance/previews/candy.svg"
+    },
+    {
+      "js": "",
+      "name": "钢青",
+      "id": "steel",
+      "css": "appearance/config/steel/appearance.css",
+      "tagline": "顶部控制条 · 直角冷灰蓝",
+      "preview": "appearance/previews/steel.svg"
+    },
+    {
+      "js": "",
+      "name": "森林",
+      "id": "forest",
+      "css": "appearance/config/forest/appearance.css",
+      "tagline": "宽侧栏 · 深绿米色衬线",
+      "preview": "appearance/previews/forest.svg"
+    },
+    {
+      "js": "",
+      "name": "薰衣草",
+      "id": "lavender",
+      "css": "appearance/config/lavender/appearance.css",
+      "tagline": "右栏 · 雾紫与浅粉",
+      "preview": "appearance/previews/lavender.svg"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+/* 信号：窄控制栏、密集双栏与荧光绿指示 */
+:root[data-skin="signal"] {
+  --accent: #b8ff5f; --accent-2: #6bb5ff; --accent-soft: rgba(184, 255, 95, .1);
+  --radius: 6px; --radius-sm: 2px; --hero-glow: rgba(184, 255, 95, .13);
+  --font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --display: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+:root[data-skin="signal"][data-theme="light"] {
+  --bg: #eff5ec; --bg-2: #dfeadd; --surface: rgba(252, 255, 250, .78); --surface-solid: #f9fff7;
+  --sidebar: rgba(238, 249, 236, .9); --text: #101b12; --muted: #526b57; --faint: #8ca490;
+  --line: rgba(39, 86, 47, .16); --line-strong: rgba(39, 86, 47, .3);
+}
+:root[data-skin="signal"][data-theme="dark"] {
+  --bg: #060d09; --bg-2: #0b1a10; --surface: rgba(10, 27, 16, .72); --surface-solid: #0b1e12;
+  --sidebar: rgba(4, 12, 7, .9); --text: #e7ffe6; --muted: #8cc29a; --faint: #587c61;
+  --line: rgba(184, 255, 95, .14); --line-strong: rgba(184, 255, 95, .28);
+}
+@media (min-width: 881px) {
+  :root[data-skin="signal"] .ms-shell { grid-template-columns: 230px minmax(0, 1fr); }
+  :root[data-skin="signal"] .ms-sidebar { gap: 20px; padding: 24px 16px; }
+  :root[data-skin="signal"] .ms-main { max-width: 1400px; padding: 0 26px 34px; }
+  :root[data-skin="signal"] .ms-hero { grid-template-columns: minmax(0, 1fr) 460px; gap: 14px; padding: 22px 0 18px; }
+  :root[data-skin="signal"] .ms-now-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+}

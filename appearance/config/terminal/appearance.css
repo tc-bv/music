@@ -1,0 +1,49 @@
+/* 终端：青柠代码、数据监视器与等宽字体 */
+:root[data-skin="terminal"] {
+  --accent: #7cff99;
+  --accent-2: #5ed7ff;
+  --accent-soft: rgba(124, 255, 153, .11);
+  --radius: 1px;
+  --radius-sm: 0px;
+  --hero-glow: rgba(124, 255, 153, .12);
+  --font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --display: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+:root[data-skin="terminal"][data-theme="light"] {
+  --bg: #eef8f0;
+  --bg-2: #e1f1e6;
+  --surface: rgba(252, 255, 251, .78);
+  --surface-solid: #f8fff8;
+  --sidebar: rgba(236, 249, 239, .9);
+  --text: #102016;
+  --muted: #4d6e58;
+  --faint: #8aa995;
+  --line: rgba(32, 93, 53, .16);
+  --line-strong: rgba(32, 93, 53, .3);
+}
+:root[data-skin="terminal"][data-theme="dark"] {
+  --bg: #050b07;
+  --bg-2: #0a140d;
+  --surface: rgba(10, 28, 16, .72);
+  --surface-solid: #0b1d10;
+  --sidebar: rgba(4, 12, 7, .9);
+  --text: #dcffe4;
+  --muted: #8cbf99;
+  --faint: #577e62;
+  --line: rgba(150, 255, 174, .14);
+  --line-strong: rgba(150, 255, 174, .26);
+}
+:root[data-skin="terminal"] .ms-search-card:before { border-radius: 0; background: linear-gradient(90deg, rgba(124,255,153,.1), transparent); }
+:root[data-skin="terminal"] .ms-tabs { border-radius: 0; }
+:root[data-skin="terminal"] .ms-tabs li, :root[data-skin="terminal"] .ms-tabs li.am-active { border-radius: 0; }
+@media (min-width: 881px) {
+  :root[data-skin="terminal"] .ms-shell { grid-template-columns: 210px minmax(0, 1fr); }
+  :root[data-skin="terminal"] .ms-sidebar { gap: 18px; padding: 22px 14px; }
+  :root[data-skin="terminal"] .ms-main { max-width: none; padding: 0 26px 38px; }
+  :root[data-skin="terminal"] .ms-hero { grid-template-columns: 1fr; gap: 16px; padding: 26px 0 20px; }
+  :root[data-skin="terminal"] .ms-hero-copy { padding: 0; }
+  :root[data-skin="terminal"] .ms-search-card { max-width: 980px; }
+  :root[data-skin="terminal"] .ms-now-grid { grid-template-columns: 1.25fr .75fr; gap: 0; }
+  :root[data-skin="terminal"] .ms-player-card,
+  :root[data-skin="terminal"] .ms-track-card { border-radius: 0; }
+}

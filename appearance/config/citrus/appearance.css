@@ -1,0 +1,24 @@
+/* 柑橘：顶部横向导航、奶油橙与叶子绿 */
+:root[data-skin="citrus"] {
+  --accent: #e78b19; --accent-2: #62a744; --accent-soft: rgba(231,139,25,.13);
+  --radius: 12px; --radius-sm: 6px; --hero-glow: rgba(231,139,25,.2);
+  --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root[data-skin="citrus"][data-theme="light"] {
+  --bg: #fff8e9; --bg-2: #ffeecf; --surface: rgba(255,253,247,.86); --surface-solid: #fffdf7;
+  --sidebar: rgba(255,247,230,.9); --text: #2a2417; --muted: #7c6f54; --faint: #b2a184;
+  --line: rgba(111,83,36,.14); --line-strong: rgba(111,83,36,.26);
+}
+:root[data-skin="citrus"][data-theme="dark"] {
+  --bg: #15120b; --bg-2: #211b10; --surface: rgba(35,29,18,.74); --surface-solid: #241e13;
+  --sidebar: rgba(18,15,9,.9); --text: #fff4db; --muted: #c5b18b; --faint: #8d7b5d;
+  --line: rgba(255,226,170,.13); --line-strong: rgba(255,226,170,.26);
+}
+@media (min-width: 881px) {
+  :root[data-skin="citrus"] .ms-shell { grid-template-columns: 1fr; }
+  :root[data-skin="citrus"] .ms-sidebar { position: relative; top: 0; height: auto; flex-direction: row; align-items: center; gap: 18px; padding: 14px 32px; border-right: 0; border-bottom: 1px solid var(--line); }
+  :root[data-skin="citrus"] .ms-sidebar .ms-side-label, :root[data-skin="citrus"] .ms-sidebar .ms-side-note, :root[data-skin="citrus"] .ms-sidebar .ms-side-footer { display: none; }
+  :root[data-skin="citrus"] .ms-side-nav { flex-direction: row; margin-left: auto; gap: 4px; }
+  :root[data-skin="citrus"] .ms-side-link { width: auto; }
+  :root[data-skin="citrus"] .ms-hero { padding-top: 34px; }
+}

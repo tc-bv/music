@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="120" viewBox="0 0 260 120">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d8f"/><stop offset="1" stop-color="#39e6ff"/></linearGradient><radialGradient id="r" cx=".7" cy=".3" r=".7"><stop offset="0" stop-color="#ff4d8f" stop-opacity=".4"/><stop offset="1" stop-color="#070812" stop-opacity="0"/></radialGradient></defs>
+  <rect width="260" height="120" rx="12" fill="#070812"/><rect width="260" height="120" rx="12" fill="url(#r)"/>
+  <rect x="0" y="0" width="196" height="120" fill="#0c0d1d"/>
+  <rect x="14" y="18" width="92" height="8" rx="3" fill="#fff0f7" opacity=".9"/><rect x="14" y="32" width="72" height="4" rx="2" fill="#b2a5c8" opacity=".55"/>
+  <rect x="14" y="50" width="112" height="20" rx="4" fill="#12132a" stroke="#ff4d8f" stroke-opacity=".45"/><rect x="24" y="57" width="68" height="6" rx="3" fill="#b2a5c8" opacity=".35"/>
+  <rect x="14" y="80" width="112" height="20" rx="4" fill="#12132a" stroke="#39e6ff" stroke-opacity=".35"/>
+  <rect x="214" y="0" width="46" height="120" fill="#0a0a18" stroke="#ff4d8f" stroke-opacity=".25"/><circle cx="237" cy="30" r="10" fill="none" stroke="url(#g)" stroke-width="1.5"/><rect x="224" y="52" width="26" height="4" rx="2" fill="#b2a5c8" opacity=".6"/><rect x="224" y="64" width="20" height="4" rx="2" fill="#b2a5c8" opacity=".35"/>
+  <text x="14" y="116" fill="#ff4d8f" opacity=".9" font-family="Segoe UI, sans-serif" font-size="8" letter-spacing="2">PULSE</text>
+  <text x="65" y="116" fill="#fff0f7" opacity=".4" font-family="Segoe UI, sans-serif" font-size="6" letter-spacing="1.2">RIGHT RAIL / NEON</text>
+</svg>

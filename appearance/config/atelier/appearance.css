@@ -1,0 +1,23 @@
+/* 工坊：宽工作台、陶土色与非对称结果区 */
+:root[data-skin="atelier"] {
+  --accent: #c97958; --accent-2: #e4bd82; --accent-soft: rgba(201, 121, 88, .12);
+  --radius: 10px; --radius-sm: 5px; --hero-glow: rgba(201, 121, 88, .16);
+  --display: "Iowan Old Style", "Songti SC", Georgia, serif;
+}
+:root[data-skin="atelier"][data-theme="light"] {
+  --bg: #f2ece3; --bg-2: #e8ddd0; --surface: rgba(255, 251, 245, .76); --surface-solid: #fffbf5;
+  --sidebar: rgba(247, 239, 229, .9); --text: #2b211a; --muted: #7d685b; --faint: #b19b89;
+  --line: rgba(87, 61, 43, .16); --line-strong: rgba(87, 61, 43, .29);
+}
+:root[data-skin="atelier"][data-theme="dark"] {
+  --bg: #1b1713; --bg-2: #2b221b; --surface: rgba(43, 35, 28, .72); --surface-solid: #2b241d;
+  --sidebar: rgba(24, 20, 16, .9); --text: #f8ebdb; --muted: #c4ad98; --faint: #8a7664;
+  --line: rgba(240, 213, 183, .14); --line-strong: rgba(240, 213, 183, .27);
+}
+@media (min-width: 881px) {
+  :root[data-skin="atelier"] .ms-shell { grid-template-columns: 340px minmax(0, 1fr); }
+  :root[data-skin="atelier"] .ms-sidebar { gap: 28px; padding: 40px 28px; }
+  :root[data-skin="atelier"] .ms-main { max-width: 1000px; padding: 0 34px 42px; }
+  :root[data-skin="atelier"] .ms-hero { grid-template-columns: 1fr; gap: 18px; padding-top: 46px; }
+  :root[data-skin="atelier"] .ms-now-grid { grid-template-columns: 1.35fr .65fr; }
+}

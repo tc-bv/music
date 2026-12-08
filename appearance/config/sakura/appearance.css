@@ -1,0 +1,49 @@
+/* 樱雾：柔粉、雾面与圆润的春日感 */
+:root[data-skin="sakura"] {
+  --accent: #d86b9d;
+  --accent-2: #8d76e8;
+  --accent-soft: rgba(216, 107, 157, .13);
+  --radius: 27px;
+  --hero-glow: rgba(236, 143, 187, .24);
+}
+:root[data-skin="sakura"][data-theme="light"] {
+  --bg: #fff4f8;
+  --bg-2: #f8e9f3;
+  --surface: rgba(255, 255, 255, .7);
+  --surface-solid: #fffafd;
+  --sidebar: rgba(255, 247, 251, .82);
+  --text: #38222d;
+  --muted: #8f667b;
+  --faint: #c6a3b4;
+  --line: rgba(143, 72, 106, .13);
+  --line-strong: rgba(143, 72, 106, .23);
+}
+:root[data-skin="sakura"][data-theme="dark"] {
+  --bg: #1b0e15;
+  --bg-2: #2a1420;
+  --surface: rgba(50, 27, 39, .7);
+  --surface-solid: #301b25;
+  --sidebar: rgba(28, 13, 21, .86);
+  --text: #fff0f6;
+  --muted: #d3a7bd;
+  --faint: #956e80;
+  --line: rgba(255, 190, 216, .14);
+  --line-strong: rgba(255, 190, 216, .26);
+}
+:root[data-skin="sakura"] .ms-brand-mark { border-radius: 50%; }
+:root[data-skin="sakura"] .ms-search-card { border-radius: 31px; }
+@media (min-width: 881px) {
+  :root[data-skin="sakura"] .ms-shell { grid-template-columns: 1fr; }
+  :root[data-skin="sakura"] .ms-sidebar { position: relative; top: 0; height: auto; flex-direction: row; align-items: center; gap: 22px; padding: 16px 38px; border-right: 0; border-bottom: 1px solid var(--line); }
+  :root[data-skin="sakura"] .ms-sidebar .ms-side-label,
+  :root[data-skin="sakura"] .ms-sidebar .ms-side-note,
+  :root[data-skin="sakura"] .ms-sidebar .ms-side-footer { display: none; }
+  :root[data-skin="sakura"] .ms-side-nav { flex-direction: row; margin-left: auto; gap: 4px; }
+  :root[data-skin="sakura"] .ms-side-link { width: auto; }
+  :root[data-skin="sakura"] .ms-main { max-width: 980px; padding-top: 0; }
+  :root[data-skin="sakura"] .ms-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 22px; padding-top: 50px; }
+  :root[data-skin="sakura"] .ms-hero-copy { padding: 0; }
+  :root[data-skin="sakura"] .ms-hero-stats { justify-content: center; }
+  :root[data-skin="sakura"] .ms-search-card { width: min(760px, 100%); margin: 0 auto; }
+  :root[data-skin="sakura"] .ms-now-grid { grid-template-columns: 1fr; }
+}

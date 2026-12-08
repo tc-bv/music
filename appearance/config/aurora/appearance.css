@@ -1,0 +1,33 @@
+/* 极光：冷调玻璃与全息渐变 */
+:root[data-skin="aurora"] {
+  --accent: #6f8cff;
+  --accent-2: #b27bff;
+  --accent-soft: rgba(111, 140, 255, .14);
+  --radius: 22px;
+  --hero-glow: rgba(111, 140, 255, .23);
+}
+:root[data-skin="aurora"][data-theme="light"] {
+  --bg: #edf1fb;
+  --bg-2: #e2e9fb;
+  --surface: rgba(255, 255, 255, .72);
+  --surface-solid: #ffffff;
+  --sidebar: rgba(247, 249, 255, .78);
+  --text: #151827;
+  --muted: #626b89;
+  --faint: #9aa4c3;
+  --line: rgba(50, 67, 140, .12);
+  --line-strong: rgba(50, 67, 140, .22);
+}
+:root[data-skin="aurora"][data-theme="dark"] {
+  --bg: #080b15;
+  --bg-2: #10162a;
+  --surface: rgba(19, 25, 48, .68);
+  --surface-solid: #12182d;
+  --sidebar: rgba(8, 12, 25, .8);
+  --text: #f0f3ff;
+  --muted: #9aa5ca;
+  --faint: #68739b;
+  --line: rgba(173, 190, 255, .13);
+  --line-strong: rgba(173, 190, 255, .26);
+}
+:root[data-skin="aurora"] .ms-search-card:before { background: radial-gradient(circle, rgba(111,140,255,.24), transparent 68%); }
