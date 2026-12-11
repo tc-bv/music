@@ -49,8 +49,20 @@
 }
 
 * { box-sizing: border-box; }
+/* 滚动条跟随主题：暗色外观下不再出现一条刺眼的白色轨道 */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--muted); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
 html, body { min-height: 100%; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 body.ms-app {
   margin: 0;
   color: var(--text);
@@ -114,7 +126,7 @@ img { max-width: 100%; }
   padding: 32px 22px 22px;
   background: var(--sidebar);
   border-right: 1px solid var(--line);
-  backdrop-filter: blur(28px) saturate(1.3);
+  /* 不做背景模糊：Chromium 下 fixed 弹窗会因此只绘制顶部一条 */
   z-index: 20;
 }
 .ms-brand { display: flex; gap: 13px; align-items: center; }
@@ -210,7 +222,7 @@ img { max-width: 100%; }
   background: var(--surface);
   color: var(--muted);
   font-size: 11px;
-  backdrop-filter: blur(16px);
+  
   transition: .2s ease;
 }
 .ms-pill-btn:hover { color: var(--text); border-color: var(--line-strong); transform: translateY(-1px); }
@@ -260,7 +272,7 @@ img { max-width: 100%; }
   border-radius: calc(var(--radius) + 5px);
   background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface-solid) 40%, transparent));
   box-shadow: var(--shadow);
-  backdrop-filter: blur(30px) saturate(1.3);
+  
   overflow: hidden;
 }
 .ms-search-card:before {
@@ -426,6 +438,7 @@ img { max-width: 100%; }
 /* ========== results ========== */
 .music-main { display: none; }
 .ms-results { padding-top: 10px; }
+.ms-gallery-grid { display: none; }
 .ms-results-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 12px 0 16px; }
 .ms-results-head h2 { margin: 5px 0 0; font-family: var(--display); font-size: 30px; font-weight: 500; letter-spacing: -.045em; }
 .ms-ghost-btn, .ms-secondary-btn, .ms-primary-btn {
@@ -455,7 +468,7 @@ img { max-width: 100%; }
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(24px);
+  
   overflow: hidden;
 }
 .ms-player-card { padding: 16px; min-height: 340px; display: flex; align-items: center; justify-content: center; }
@@ -511,7 +524,29 @@ img { max-width: 100%; }
 .ms-source-line { display: flex; gap: 6px; }
 .ms-source-line input { min-width: 0; flex: 1; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted); font-size: 10px; }
 .ms-source-line a { display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--accent); font-size: 10px; }
-.ms-source-block progress { width: 100%; height: 5px; margin-top: 8px; accent-color: var(--accent); display: none; }
+.ms-source-block progress { width: 100%; height: 8px; margin-top: 8px; display: none; }
+
+/* 统一进度条外观：原生 <progress> 在 4~5px 高度下边框会吃掉整条填充，
+   看起来就像“进度条没动”。这里关掉原生外观，自己画轨道和填充。 */
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  vertical-align: middle;
+}
+progress::-webkit-progress-bar { background: var(--line); border-radius: 999px; }
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 999px;
+  transition: width .16s linear;
+}
+progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+.ms-transcode-progress progress { height: 8px; }
+.ms-dl-overall-bar { height: 8px; }
+.ms-dl-row-bar { height: 6px; }
 .ms-transcode-progress { margin-top: 12px; padding: 14px 17px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
 .ms-progress-copy { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; margin: 4px 0 6px; }
 .ms-transcode-progress progress { width: 100%; height: 5px; accent-color: var(--accent); }
@@ -523,6 +558,18 @@ img { max-width: 100%; }
 .ms-help-body u { text-decoration: none; }
 .ms-help-body b { color: var(--accent); font-weight: 600; }
 .ms-help-more { display: none; }
+
+/* 网易云回退模式提示（结果页最下方） */
+.ms-netease-notice { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; padding: 12px 14px; border: 1px solid rgba(240, 170, 70, .34); border-radius: 10px; background: rgba(240, 170, 70, .08); color: var(--muted); font-size: 11px; line-height: 1.7; }
+.ms-netease-notice b { flex: 0 0 auto; color: #e0a13a; font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.ms-netease-notice code { font-family: var(--font); color: var(--text); background: rgba(255, 255, 255, .06); padding: 1px 5px; border-radius: 4px; }
+.ms-netease-notice strong { color: #e0a13a; font-weight: 600; }
+
+/* 不可播放的曲目 */
+.aplayer .aplayer-list ol li.ms-song-dead { opacity: .45; }
+.aplayer .aplayer-list ol li.ms-song-dead .aplayer-list-title::after { content: " · 不可播放"; color: #d9534f; font-size: 10px; }
+.ms-gallery-card--dead img { filter: grayscale(1) brightness(.6); }
+.ms-gallery-card--dead::after { content: "不可播放"; position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 2px 6px; border-radius: 5px; background: rgba(0, 0, 0, .62); color: #ff9d9a; font-size: 9px; letter-spacing: .04em; }
 
 .ms-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: 10px; }
 .ms-footer a { color: var(--muted); }
@@ -580,7 +627,7 @@ img { max-width: 100%; }
 .aplayer .aplayer-list ol li .aplayer-list-author { color: var(--faint) !important; }
 .aplayer .aplayer-list ol li .aplayer-list-index { color: var(--faint) !important; }
 .aplayer .aplayer-lrc { display: none !important; }
-.aplayer .aplayer-more { padding: 10px !important; color: var(--accent) !important; background: transparent !important; text-align: center; font-size: 11px; }
+.aplayer .aplayer-more { width: 100%; padding: 10px !important; border: 0; color: var(--accent) !important; background: transparent !important; cursor: pointer; text-align: center; font-size: 11px; }
 .aplayer .aplayer-icon path { fill: var(--muted) !important; }
 .aplayer .aplayer-info .aplayer-controller .aplayer-icon:hover path { fill: var(--accent) !important; }
 
@@ -623,7 +670,7 @@ img { max-width: 100%; }
   z-index: 70;
   display: none;
   background: rgba(4, 6, 12, .58);
-  backdrop-filter: blur(12px);
+  
 }
 .modal-overlay.show { display: block; }
 .custom-modal {
@@ -634,17 +681,19 @@ img { max-width: 100%; }
   display: none;
   width: min(780px, calc(100vw - 32px));
   max-height: min(84vh, 760px);
-  transform: translate(-50%, -48%) scale(.98);
+  transform: translate(-50%, -50%) scale(.98);
+  transform-origin: 50% 50%;
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) + 3px);
-  background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+  /* 刻意不用 backdrop-filter：fixed + transform + backdrop-filter 在 Chromium 下会出现
+     “只画出标题条、内容不绘制”的合成丢失（设置面板曾因此只剩一条顶栏）。
+     模糊交给 .modal-overlay，弹窗本体用实底，保证内容一定可见。 */
+  background: var(--surface-solid);
   box-shadow: 0 30px 100px rgba(0,0,0,.34);
-  backdrop-filter: blur(30px) saturate(1.25);
   overflow: hidden;
-  opacity: 0;
-  transition: .22s ease;
+  opacity: 1;
 }
-.custom-modal.show { display: flex; flex-direction: column; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.custom-modal.show { display: flex; flex-direction: column; transform: translate(-50%, -50%) scale(1); }
 .custom-modal-header {
   display: flex;
   justify-content: space-between;
@@ -682,21 +731,6 @@ img { max-width: 100%; }
   white-space: pre-wrap;
 }
 .download-list { margin: 0; padding: 0; list-style: none; }
-.download-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 11px;
-}
-.download-list li:last-child { border-bottom: 0; }
-.download-list .info { min-width: 0; color: var(--muted); line-height: 1.6; }
-.download-list .info b { color: var(--text); font-weight: 550; }
-.download-list .actions { display: flex; gap: 8px; flex: 0 0 auto; }
-.download-list .actions a { color: var(--accent); }
-.download-list .actions a.dl-del { color: var(--faint); }
 
 .ms-setting-group { padding: 13px 0; border-bottom: 1px solid var(--line); }
 .ms-setting-group:last-child { border-bottom: 0; }
@@ -819,7 +853,17 @@ img { max-width: 100%; }
 .ms-history-empty { padding: 48px 20px; color: var(--faint); font-size: 12px; text-align: center; line-height: 2; }
 .ms-history-empty span { color: var(--faint); font-size: 10px; }
 
-.ms-appearance-modal { width: min(900px, calc(100vw - 30px)); }
+.ms-appearance-modal {
+  width: min(900px, calc(100vw - 30px));
+  height: min(84vh, 760px);
+  max-height: none !important;
+}
+.ms-appearance-modal .custom-modal-body {
+  flex: 0 0 auto;
+  height: calc(84vh - 72px);
+  max-height: 688px;
+  overflow: auto;
+}
 .ms-appearance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ms-skin-card {
   position: relative;
@@ -1381,3 +1425,309 @@ body.ms-app .ms-search-card { max-width: none !important; }
 body.ms-app .ms-confirm-modal { z-index: 130 !important; }
 
 
+
+
+/* ===== 视觉特效等级（设置 → 界面 → 界面动效） =====
+   none 无 / lite 轻量 / full 全量（默认） / more 更多
+   刻意不写 prefers-reduced-motion 覆盖：动效由用户自己选，系统开关不该悄悄把四档全关掉。
+
+   关键改动（v2.2.1）：动画对象从“弹窗内部片段”改成“弹窗本体 + 遮罩”。
+   旧做法只给 .custom-modal.show > * 加动画，而弹窗本体是 display:none → flex 瞬间出现，
+   加上父级 overflow:hidden 会裁掉子元素的位移，实际观感就是“突然蹦出来，没有动画”。
+   现在弹窗本体做升起/缩放（结束帧与基础 transform 一致，不会位移错位），
+   片段只做淡入，四档差异一眼可辨。 */
+
+/* ---------- 遮罩淡入（全档共用，none 档关闭） ---------- */
+.modal-overlay.show { animation: msOverlayIn .24s ease both; }
+@keyframes msOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 全量（默认）：以中心为原点缩放淡入，无位移，片段错峰 ---------- */
+.custom-modal.show { animation: msModalIn .36s cubic-bezier(.22, 1, .36, 1) both; }
+.custom-modal.show > .custom-modal-header { animation: msPartIn .26s ease both; }
+.custom-modal.show > .custom-modal-body { animation: msPartIn .26s ease .05s both; }
+.custom-modal.show > .custom-modal-footer { animation: msPartIn .26s ease .1s both; }
+
+@keyframes msModalIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes msPartIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* 搜索卡片 ↔ 结果页切换 */
+.ms-stage-out { opacity: 0; transform: translateY(-8px); transition: opacity .16s ease, transform .16s ease; }
+.ms-stage-in { animation: msStageIn .36s cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes msStageIn {
+  from { opacity: 0; transform: translateY(12px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 结果卡片轻微上浮，全量档也给一点呼吸感 */
+.ms-track-row, .ms-gallery-card { transition: transform .2s ease, box-shadow .2s ease; }
+.ms-track-row:hover, .ms-gallery-card:hover { transform: translateY(-2px); }
+
+/* ---------- 轻量：只有透明度，不位移、不缩放、不悬停 ---------- */
+[data-motion="lite"] .modal-overlay.show { animation: msFadeOnly .14s linear both; }
+[data-motion="lite"] .custom-modal.show,
+[data-motion="lite"] .custom-modal.show > * { animation: msFadeOnly .13s linear both; }
+[data-motion="lite"] .custom-modal.show { transform: translate(-50%, -50%) scale(1); }
+[data-motion="lite"] .ms-stage-out { transition: opacity .1s linear; transform: none; }
+[data-motion="lite"] .ms-stage-in { animation: msFadeOnly .16s linear both; }
+[data-motion="lite"] .ms-track-row,
+[data-motion="lite"] .ms-gallery-card { transition: none; }
+[data-motion="lite"] .ms-track-row:hover,
+[data-motion="lite"] .ms-gallery-card:hover,
+[data-motion="lite"] .ms-side-link:hover { transform: none; box-shadow: none; }
+
+@keyframes msFadeOnly { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 更多：中心缩放回弹 + 模糊消散 + 边缘光环（不再有白色光带） ---------- */
+[data-motion="more"] .modal-overlay.show { animation: msOverlayIn .3s ease both; }
+[data-motion="more"] .custom-modal.show { animation: msModalInMore .6s cubic-bezier(.16, .84, .24, 1) both; }
+[data-motion="more"] .custom-modal.show > .custom-modal-header { animation: msPartRiseMore .36s cubic-bezier(.16, .84, .24, 1) both; }
+[data-motion="more"] .custom-modal.show > .custom-modal-body { animation: msPartIn .4s ease .1s both; }
+[data-motion="more"] .custom-modal.show > .custom-modal-footer { animation: msPartRiseMore .36s cubic-bezier(.16, .84, .24, 1) .18s both; }
+
+@keyframes msModalInMore {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.86); filter: blur(10px); }
+  62% { opacity: 1; transform: translate(-50%, -50%) scale(1.012); filter: blur(0); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: none; }
+}
+@keyframes msPartRiseMore {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 更多档额外：一圈柔光环从弹窗外沿扩散淡出 */
+[data-motion="more"] .custom-modal.show::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: msRing .9s ease-out .1s both;
+}
+@keyframes msRing {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 42%, transparent); opacity: .85; }
+  to { box-shadow: 0 0 0 22px color-mix(in srgb, var(--accent) 0%, transparent); opacity: 0; }
+}
+
+[data-motion="more"] .ms-stage-out { opacity: 0; transform: translateY(-18px) scale(.985); transition: opacity .26s ease, transform .26s ease; }
+[data-motion="more"] .ms-stage-in { animation: msStageInMore .6s cubic-bezier(.16, .84, .24, 1) both; }
+[data-motion="more"] .ms-track-row:hover,
+[data-motion="more"] .ms-gallery-card:hover { transform: translateY(-6px) scale(1.012); box-shadow: 0 18px 44px -22px rgba(0, 0, 0, .55); }
+[data-motion="more"] .ms-track-row,
+[data-motion="more"] .ms-gallery-card { transition: transform .28s cubic-bezier(.2, .8, .2, 1), box-shadow .28s ease; }
+[data-motion="more"] .ms-side-link:hover { transform: translateX(4px); }
+[data-motion="more"] .ms-ambient { animation: msAmbientDrift 26s ease-in-out infinite alternate; }
+
+@keyframes msStageInMore {
+  from { opacity: 0; transform: translateY(30px) scale(.965); filter: blur(9px); }
+  55% { opacity: 1; filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes msAmbientDrift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+
+/* ---------- 无：彻底关掉动画与过渡 ---------- */
+[data-motion="none"] .modal-overlay.show,
+[data-motion="none"] .custom-modal.show,
+[data-motion="none"] .custom-modal.show > *,
+[data-motion="none"] .custom-modal.show::after,
+[data-motion="none"] .ms-stage-in,
+[data-motion="none"] .ms-ambient { animation: none !important; }
+[data-motion="none"] .ms-stage-out { transition: none !important; transform: none; }
+[data-motion="none"] .ms-track-row,
+[data-motion="none"] .ms-gallery-card,
+[data-motion="none"] .ms-side-link { transition: none !important; }
+[data-motion="none"] .ms-track-row:hover,
+[data-motion="none"] .ms-gallery-card:hover,
+[data-motion="none"] .ms-side-link:hover { transform: none !important; box-shadow: none !important; }
+/* 为了让 fixed 弹窗稳定绘制，全站已移除 backdrop-filter；
+   相应地略微提高卡片/侧栏的不透明度，保持文字对比度（外观皮肤仍可用变量覆盖）。 */
+:root { --surface: rgba(255, 255, 255, .88); --sidebar: rgba(248, 250, 255, .94); }
+:root[data-theme="dark"] { --surface: rgba(19, 23, 38, .88); --sidebar: rgba(11, 14, 24, .95); }
+/* “显示无法播放 / 显示试听片段”两项在 .ms-setting-row 里，没命中 .ms-toggle-list label 的字号规则，
+   结果比同级开关大一号（15px vs 13px）。统一回 13px，并补上 checkbox 的强调色。 */
+.ms-setting-row--wrap label { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.ms-setting-row--wrap label input[type="checkbox"] { accent-color: var(--accent); margin-right: 5px; }
+/* APlayer 在窄容器里会把 .aplayer-list 的内联 height 写成 0px，
+   于是“正在试听”只剩当前曲一行——列表里其实有 N 首。
+   只要不是 .aplayer-list-hide（用户手动折叠）就按内容高度展开。 */
+.aplayer .aplayer-list:not(.aplayer-list-hide) { height: auto !important; }
+/* ===== 直链区：整行铺开、可读性优先 ===== */
+.ms-track-card .ms-source-grid { display: flex; flex-direction: column; gap: 12px; }
+.ms-source-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.ms-source-head label { margin: 0 !important; }
+.ms-source-tools { display: flex; align-items: center; gap: 6px; }
+.ms-source-tools a,
+.ms-source-tools button {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.ms-source-tools a { color: var(--accent); }
+.ms-source-tools a:hover,
+.ms-source-tools button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ms-source-line { display: flex; gap: 8px; align-items: stretch; }
+#j-src,
+#j-src320,
+#j-src-legacy {
+  width: 100% !important;
+  min-height: 74px;
+  max-height: 152px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface-solid) 62%, transparent);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  letter-spacing: .1px;
+  resize: vertical;
+  overflow: auto;
+  word-break: break-all;
+}
+#j-src320 { color: var(--accent); }
+.ms-source-block progress { width: 100%; height: 8px; margin-top: 7px; display: none; }
+
+/* ===== 下载弹窗：总进度 + 单曲进度 + 拖拽排序 ===== */
+.ms-dl-modal { width: min(680px, 94vw); }
+.ms-dl-overview {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-solid) 55%, transparent);
+}
+.ms-dl-overview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ms-dl-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 12.5px; font-weight: 550; }
+.ms-dl-pct { flex: 0 0 auto; color: var(--accent); font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ms-dl-overall-bar { width: 100%; height: 7px; margin: 9px 0 10px; accent-color: var(--accent); border-radius: 99px; overflow: hidden; }
+.ms-dl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ms-dl-hint { color: var(--faint); font-size: 11px; }
+.ms-dl-links { display: flex; gap: 6px; }
+.ms-dl-link {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.ms-dl-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.ms-dl-link--danger:hover { border-color: #e05b5b; color: #e05b5b; background: rgba(224, 91, 91, .1); }
+
+.download-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.ms-dl-empty { padding: 26px 0; color: var(--faint); font-size: 12px; text-align: center; }
+.ms-dl-row {
+  display: grid;
+  grid-template-columns: 14px 42px minmax(0, 1fr) minmax(96px, 150px) 24px;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 8px;
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: grab;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease, opacity .16s ease;
+}
+.ms-dl-row:last-child { border-bottom: 1px solid transparent; }
+.ms-dl-row:hover { background: color-mix(in srgb, var(--surface-solid) 45%, transparent); }
+.ms-dl-row.is-dragging { opacity: .45; cursor: grabbing; }
+.ms-dl-row.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.ms-dl-row.is-done .ms-dl-row-pct { color: #3fae6a; }
+.ms-dl-row.is-error .ms-dl-row-pct { color: #e05b5b; }
+.ms-dl-grip { width: 14px; height: 22px; background-image: radial-gradient(currentColor 1.4px, transparent 1.5px); background-size: 6px 6px; background-position: 1px 1px; background-repeat: repeat; color: var(--faint); opacity: .75; }
+.ms-dl-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: color-mix(in srgb, var(--surface-solid) 70%, transparent); }
+.ms-dl-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-dl-meta b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 12.5px; font-weight: 550; }
+.ms-dl-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-size: 11px; }
+.ms-dl-pills { display: flex; gap: 5px; margin-top: 3px; }
+.ms-dl-pill {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: all .16s ease;
+}
+.ms-dl-pill.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.ms-dl-track { display: flex; align-items: center; gap: 7px; }
+.ms-dl-row-bar { flex: 1; height: 5px; accent-color: var(--accent); border-radius: 99px; overflow: hidden; }
+.ms-dl-row-pct { flex: 0 0 30px; color: var(--muted); font-size: 10.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.ms-dl-remove { width: 24px; height: 24px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--faint); font-size: 15px; line-height: 1; cursor: pointer; transition: all .16s ease; }
+.ms-dl-remove:hover { border-color: #e05b5b; color: #e05b5b; background: rgba(224, 91, 91, .1); }
+.ms-dl-footer { display: flex; gap: 10px; }
+.ms-dl-footer .ms-block { flex: 1; }
+
+@media (max-width: 640px) {
+  .ms-dl-row { grid-template-columns: 12px 34px minmax(0, 1fr) 22px; }
+  .ms-dl-row .ms-dl-track { grid-column: 2 / -1; }
+  .ms-dl-thumb { width: 34px; height: 34px; }
+  .ms-dl-footer { flex-direction: column; }
+}
+
+/* ===== 弹窗退场：关闭也要有动画 ===== */
+@keyframes msModalOut {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+}
+@keyframes msModalOutLite {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes msModalOutMore {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); filter: blur(8px); }
+}
+@keyframes msOverlayOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+.custom-modal.ms-closing { animation: msModalOut .24s cubic-bezier(.4, 0, .7, 1) forwards !important; pointer-events: none; }
+#j-modal-overlay.ms-closing { animation: msOverlayOut .22s ease forwards !important; pointer-events: none; }
+[data-motion="none"] .custom-modal.ms-closing,
+[data-motion="none"] #j-modal-overlay.ms-closing { animation: none !important; opacity: 0; }
+[data-motion="lite"] .custom-modal.ms-closing { animation: msModalOutLite .12s linear forwards !important; }
+[data-motion="lite"] #j-modal-overlay.ms-closing { animation: msOverlayOut .12s linear forwards !important; }
+[data-motion="more"] .custom-modal.ms-closing { animation: msModalOutMore .38s cubic-bezier(.4, 0, .6, 1) forwards !important; }
+[data-motion="more"] #j-modal-overlay.ms-closing { animation: msOverlayOut .3s ease forwards !important; }
+
+/* ===== 皮肤动效背景：仅 more 档使用，其余档位保持静态 ===== */
+@keyframes msSkinDrift {
+  0%   { transform: translate3d(-2%, -1%, 0) scale(1); }
+  50%  { transform: translate3d(2%, 2%, 0) scale(1.06); }
+  100% { transform: translate3d(-1%, 3%, 0) scale(1.02); }
+}
+@keyframes msSkinPulse {
+  0%, 100% { opacity: .55; }
+  50%      { opacity: .78; }
+}
+
+.ms-dl-link.is-danger { border-color: #e05b5b; color: #e05b5b; background: rgba(224, 91, 91, .1); }
+
+/* 支持 field-sizing 的浏览器让直链框按内容自适应高度，避免长链接被截成一小条 */
+@supports (field-sizing: content) {
+  #j-src,
+  #j-src320,
+  #j-src-legacy { field-sizing: content; height: auto; min-height: 74px; max-height: 168px; }
+}
+
+.ms-dl-grip { touch-action: none; cursor: grab; }
+.ms-dl-row.is-dragging { cursor: grabbing; }
+.ms-dl-thumb.is-empty { display: block; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent-2) 22%, transparent)); }
+.ms-dl-thumb.is-empty::after { content: "♪"; display: grid; place-items: center; height: 100%; color: rgba(255, 255, 255, .78); font-size: 16px; }

@@ -1,0 +1,327 @@
+/* 画廊：暗色壁纸站气质。首页保持原布局，仅换色；搜索结果改为封面墙。 */
+:root[data-skin="gallery"] {
+  --accent: #d8ff4a;
+  --accent-2: #ff6b4a;
+  --accent-soft: rgba(216, 255, 74, .14);
+  --accent-ink: #0b0d08;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --hero-glow: rgba(216, 255, 74, .12);
+  --font: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --display: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+:root[data-skin="gallery"][data-theme="light"] {
+  --accent: #84ad00;
+  --accent-2: #e65335;
+  --accent-soft: rgba(132, 173, 0, .12);
+  --accent-ink: #111408;
+  --bg: #e9e7e1;
+  --bg-2: #dedbd3;
+  --surface: rgba(255, 255, 255, .76);
+  --surface-solid: #ffffff;
+  --sidebar: rgba(246, 245, 241, .86);
+  --text: #161714;
+  --muted: #5f6259;
+  --faint: #96998f;
+  --line: rgba(20, 22, 17, .12);
+  --line-strong: rgba(20, 22, 17, .22);
+  --shadow: 0 24px 70px rgba(33, 32, 25, .14);
+  --shadow-soft: 0 10px 30px rgba(33, 32, 25, .09);
+}
+
+:root[data-skin="gallery"][data-theme="dark"] {
+  --accent: #d8ff4a;
+  --accent-2: #ff6b4a;
+  --accent-soft: rgba(216, 255, 74, .12);
+  --accent-ink: #0b0d08;
+  --bg: #090a0c;
+  --bg-2: #111216;
+  --surface: rgba(25, 26, 30, .72);
+  --surface-solid: #181a1e;
+  --sidebar: rgba(9, 10, 12, .78);
+  --text: #f4f4ef;
+  --muted: #a5a7ab;
+  --faint: #6e7178;
+  --line: rgba(255, 255, 255, .1);
+  --line-strong: rgba(255, 255, 255, .18);
+  --shadow: 0 24px 70px rgba(0, 0, 0, .34);
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, .22);
+}
+
+:root[data-skin="gallery"] body.ms-app {
+  background:
+    radial-gradient(1000px 620px at 84% -12%, rgba(216, 255, 74, .10), transparent 62%),
+    radial-gradient(760px 520px at 4% 105%, rgba(255, 107, 74, .09), transparent 62%),
+    linear-gradient(155deg, var(--bg), var(--bg-2));
+}
+:root[data-skin="gallery"] body.ms-app:before { opacity: .05; }
+:root[data-skin="gallery"] .ms-ambient--one { background: var(--accent); opacity: .09; }
+:root[data-skin="gallery"] .ms-ambient--two { background: var(--accent-2); opacity: .07; }
+
+/* ---------- 首页：只换色，保持原有版式 ---------- */
+:root[data-skin="gallery"] .ms-brand-mark {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+  background: var(--accent-soft);
+}
+:root[data-skin="gallery"] .ms-hero h1 span {
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+:root[data-skin="gallery"] .ms-hero-stats b { color: var(--accent); }
+:root[data-skin="gallery"] .ms-search-card {
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface-solid) 82%, transparent), color-mix(in srgb, var(--surface) 72%, transparent));
+}
+:root[data-skin="gallery"] .ms-tabs li.am-active {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+:root[data-skin="gallery"] .ms-tabs li.am-active a { color: var(--accent-ink); }
+:root[data-skin="gallery"] .ms-search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+:root[data-skin="gallery"] .ms-search-btn,
+:root[data-skin="gallery"] .ms-primary-btn {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+:root[data-skin="gallery"] .ms-search-btn:hover,
+:root[data-skin="gallery"] .ms-primary-btn:hover { color: var(--accent-ink); filter: brightness(1.05); }
+:root[data-skin="gallery"] .ms-type-chip input:checked + span {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+:root[data-skin="gallery"] .ms-empty-art span {
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+}
+
+/* ---------- 搜索结果：封面墙 ---------- */
+:root[data-skin="gallery"] .ms-results { padding-top: 6px; }
+:root[data-skin="gallery"] .ms-results-head h2 {
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 600;
+}
+:root[data-skin="gallery"] .ms-results-kicker { color: var(--accent); }
+
+:root[data-skin="gallery"] .ms-now-grid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(330px, .75fr);
+  gap: 14px;
+  align-items: start;
+}
+:root[data-skin="gallery"] .ms-player-card {
+  display: block;
+  min-height: 0;
+  padding: 13px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+:root[data-skin="gallery"] .ms-track-card {
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+:root[data-skin="gallery"] .ms-track-title {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -.04em;
+}
+:root[data-skin="gallery"] .ms-cover-glow {
+  width: 300px;
+  height: 300px;
+  top: -150px;
+  right: -110px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent), transparent 68%);
+}
+
+/* APlayer 只保留一条当前播放条，歌单由下方封面墙接管 */
+:root[data-skin="gallery"] .aplayer {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-solid) 44%, transparent);
+  box-shadow: none;
+}
+:root[data-skin="gallery"] .aplayer .aplayer-pic { border-radius: 11px; }
+:root[data-skin="gallery"] .aplayer .aplayer-list,
+:root[data-skin="gallery"] .aplayer .aplayer-icon-menu { display: none !important; }
+:root[data-skin="gallery"] .aplayer-more {
+  width: 100%;
+  margin: 7px 0 1px;
+  padding: 8px 0 2px !important;
+  border: 0;
+  background: transparent !important;
+  color: var(--muted) !important;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: 11px;
+  text-align: center;
+}
+
+:root[data-skin="gallery"] .ms-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 10px;
+  margin-top: 11px;
+}
+:root[data-skin="gallery"] .ms-gallery-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface-solid);
+  cursor: pointer;
+  text-align: left;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+:root[data-skin="gallery"] .ms-gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+:root[data-skin="gallery"] .ms-gallery-card:after {
+  content: "";
+  position: absolute;
+  inset: 38% 0 0;
+  background: linear-gradient(to top, rgba(3, 4, 5, .88), rgba(3, 4, 5, .18) 58%, transparent);
+  pointer-events: none;
+}
+:root[data-skin="gallery"] .ms-gallery-card-index {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  z-index: 2;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, .88);
+  background: rgba(8, 9, 10, .44);
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+:root[data-skin="gallery"] .ms-gallery-card-meta {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #fff;
+}
+:root[data-skin="gallery"] .ms-gallery-card-meta b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-skin="gallery"] .ms-gallery-card-meta small {
+  overflow: hidden;
+  color: rgba(255, 255, 255, .66);
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-skin="gallery"] .ms-gallery-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .22);
+}
+:root[data-skin="gallery"] .ms-gallery-card:hover img { transform: scale(1.045); }
+:root[data-skin="gallery"] .ms-gallery-card[aria-current="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 12px 26px rgba(0, 0, 0, .2);
+}
+:root[data-skin="gallery"] .ms-gallery-card[aria-current="true"] .ms-gallery-card-index {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+/* 结果页里的辅助卡片 */
+:root[data-skin="gallery"] .ms-source-drawer,
+:root[data-skin="gallery"] .ms-help {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-solid) 32%, transparent);
+}
+:root[data-skin="gallery"] .ms-track-actions .ms-secondary-btn {
+  background: color-mix(in srgb, var(--surface-solid) 34%, transparent);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1120px) {
+  :root[data-skin="gallery"] .ms-now-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 880px) {
+  :root[data-skin="gallery"] .ms-now-grid { gap: 11px; }
+  :root[data-skin="gallery"] .ms-player-card { padding: 10px; border-radius: 20px; }
+  :root[data-skin="gallery"] .ms-gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+  :root[data-skin="gallery"] .ms-gallery-card { border-radius: 14px; }
+}
+@media (max-width: 520px) {
+  :root[data-skin="gallery"] .ms-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-skin="gallery"] .ms-gallery-card-meta b { font-size: 13px; }
+}
+
+/* ===== ms-motion-tier: 按动效档位渲染背景（none / lite / full / more） ===== */
+:root[data-skin="gallery"][data-motion="none"] body.ms-app {
+  background: var(--bg);
+}
+:root[data-skin="gallery"][data-motion="none"] body.ms-app::before,
+:root[data-skin="gallery"][data-motion="none"] body.ms-app::after { display: none; }
+
+:root[data-skin="gallery"][data-motion="lite"] body.ms-app {
+  background:
+    radial-gradient(760px 460px at 80% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 66%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+}
+:root[data-skin="gallery"][data-motion="lite"] body.ms-app::before { opacity: .08; }
+:root[data-skin="gallery"][data-motion="lite"] body.ms-app::after { display: none; }
+
+:root[data-skin="gallery"][data-motion="full"] body.ms-app {
+  background:
+    radial-gradient(900px 560px at 72% -8%, var(--hero-glow), transparent 62%),
+    radial-gradient(700px 500px at 8% 100%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 65%),
+    linear-gradient(135deg, var(--bg), var(--bg-2));
+}
+:root[data-skin="gallery"][data-motion="full"] body.ms-app::after {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(620px 420px at 50% 106%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 72%);
+}
+
+:root[data-skin="gallery"][data-motion="more"] body.ms-app {
+  background: linear-gradient(135deg, var(--bg), var(--bg-2));
+}
+:root[data-skin="gallery"][data-motion="more"] body.ms-app::before { opacity: .22; }
+:root[data-skin="gallery"][data-motion="more"] body.ms-app::after {
+  content: "";
+  position: fixed; inset: -12%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent) 10% 16% / 48vw 48vw no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent-2) 26%, transparent), transparent) 84% 22% / 42vw 42vw no-repeat,
+    radial-gradient(closest-side, var(--hero-glow), transparent) 62% 94% / 54vw 54vw no-repeat;
+  filter: blur(30px) saturate(1.08);
+  animation: msSkinDrift 34s ease-in-out infinite alternate, msSkinPulse 18s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="gallery"][data-motion="more"] body.ms-app::after { animation: none; }
+}

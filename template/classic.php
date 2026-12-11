@@ -25,11 +25,15 @@ $ms_config = $ms_guest
     ? \auth\Auth::configDefaults()
     : $ms_auth->configAll();
 $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme'] : 'auto';
+$ms_motion = isset($ms_config['mc_motion']) ? (string) $ms_config['mc_motion'] : 'full';
+if (!in_array($ms_motion, array('more', 'full', 'lite', 'none'), true)) {
+    $ms_motion = 'full';
+}
 ?><!DOCTYPE html>
-<html>
+<html data-motion="<?php echo $ms_motion; ?>">
 <head>
     <meta charset="UTF-8">
-    <title>音乐搜索器 - 多站合一音乐搜索,音乐在线试听</title>
+    <title><?php echo ms_t('app.title'); ?> · Music Searcher</title>
     <meta name="renderer" content="webkit">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta http-equiv="Cache-Control" content="no-transform">
@@ -42,7 +46,8 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
     <meta name="apple-mobile-web-app-title" content="音乐搜索器">
     <meta name="application-name" content="音乐搜索器">
     <meta name="format-detection" content="telephone=no">
-    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png" sizes="256x256">
     <link rel="preload" href="static/fonts/fontawesome-webfont.woff?v=4.3.0" as="font" type="font/woff" crossorigin>
     <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png">
     <link rel="stylesheet" href="static/css/amazeui.min.css?v=2.7.0">
@@ -281,15 +286,15 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
     <section class="am-g about">
         <div class="am-container am-margin-vertical-xl">
             <header class="am-padding-vertical">
-                <h2 class="about-title about-color">音乐搜索器</h2>
-                <p class="am-text-center">多站合一音乐搜索解决方案</p>
+                <h2 class="about-title about-color"><?php echo ms_t('app.title'); ?></h2>
+                <p class="am-text-center"><?php echo ms_t('app.tagline'); ?></p>
                 <p class="am-text-center" style="font-size:12px;color:#999;">
                     <?php if ($ms_guest): ?>
-                        游客模式 · <a href="./?login=1">登录 / 创建账号</a>
-                        <span class="ms-guest-note">不记录任何历史，列表和设置不可用</span>
+                        <?php echo ms_t('classic.guest'); ?> · <a href="./?login=1"><?php echo ms_t('classic.login'); ?></a>
+                        <span class="ms-guest-note"><?php echo ms_t('classic.guestNote'); ?></span>
                     <?php else: ?>
-                        当前账号：<?php echo htmlspecialchars($ms_user ? (string) $ms_user['username'] : '', ENT_QUOTES, 'UTF-8'); ?>
-                        · <a href="./">新版界面（可退出登录）</a>
+                        <?php echo ms_t('classic.currentUser'); ?><?php echo htmlspecialchars($ms_user ? (string) $ms_user['username'] : '', ENT_QUOTES, 'UTF-8'); ?>
+                        · <a href="./"><?php echo ms_t('classic.toNew'); ?></a>
                     <?php endif; ?>
                 </p>
             </header>
@@ -298,12 +303,12 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
                 <form id="j-validator" class="am-form am-margin-bottom-lg" method="post" novalidate>
                     <div class="am-u-md-12 am-u-sm-centered">
                         <ul id="j-nav" class="am-nav am-nav-pills am-nav-justify am-margin-bottom music-tabs">
-                            <li class="am-active" data-filter="name"><a>音乐名称</a></li>
-                            <li data-filter="id"><a>音乐 ID</a></li>
-                            <li data-filter="url"><a>音乐地址</a></li>
+                            <li class="am-active" data-filter="name"><a><?php echo ms_t('classic.musicName'); ?></a></li>
+                            <li data-filter="id"><a><?php echo ms_t('classic.musicId'); ?></a></li>
+                            <li data-filter="url"><a><?php echo ms_t('classic.musicUrl'); ?></a></li>
                         </ul>
                         <div class="am-form-group">
-                            <input id="j-input" data-filter="name" class="am-form-field am-input-lg am-text-center am-radius" placeholder="例如: 不要说话 陈奕迅" data-am-loading="{loadingText: ' '}" pattern="^.+$" required>
+                            <input id="j-input" data-filter="name" class="am-form-field am-input-lg am-text-center am-radius" placeholder="<?php echo ms_t('placeholder.name'); ?>" data-am-loading="{loadingText: ' '}" pattern="^.+$" required>
                             <div class="am-alert am-alert-danger am-animation-shake"></div>
                         </div>
                         <div id="j-type" class="am-form-group am-text-center music-type">
@@ -315,16 +320,16 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
                             <?php if ($key === 'migu') echo '<br />'; ?>
                         <?php } ?>
                         </div>
-                        <button id="j-submit" type="submit" class="am-btn am-btn-primary am-btn-lg am-btn-block am-radius" data-am-loading="{spinner: 'cog', loadingText: '正在搜索相关音乐...', resetText: 'Get &#x221A;'}">Get &#x221A;</button>
+                        <button id="j-submit" type="submit" class="am-btn am-btn-primary am-btn-lg am-btn-block am-radius" data-am-loading="{spinner: 'cog', loadingText: '<?php echo ms_t('classic.searching'); ?>', resetText: 'Get &#x221A;'}">Get &#x221A;</button>
                     </div>
                 </form>
                 
                 <form id="j-main" class="am-form am-u-md-12 am-u-sm-centered music-main">
-                    <a type="button" id="j-back" class="am-btn am-btn-success am-btn-lg am-btn-block am-radius am-margin-bottom-lg">成功 Get &#x221A; 返回继续 <i class="am-icon-reply am-icon-fw"></i></a>
+                    <a type="button" id="j-back" class="am-btn am-btn-success am-btn-lg am-btn-block am-radius am-margin-bottom-lg"><?php echo ms_t('classic.back'); ?> <i class="am-icon-reply am-icon-fw"></i></a>
                     
                     <div class="am-g am-margin-bottom-sm">
                         <div class="am-u-lg-12">
-                            <div class="am-input-group am-input-group-sm am-margin-bottom-sm" data-am-popover="{content: '音乐地址', trigger: 'hover'}">
+                            <div class="am-input-group am-input-group-sm am-margin-bottom-sm" data-am-popover="{content: '<?php echo ms_t('classic.musicUrl'); ?>', trigger: 'hover'}">
                                 <span class="am-input-group-label"><i class="am-icon-link am-icon-fw"></i></span>
                                 <input id="j-link" class="am-form-field" readonly>
                                 <span class="am-input-group-btn">
@@ -336,7 +341,7 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
 
                     <div class="am-g am-margin-bottom-sm">
                         <div class="am-u-lg-6" id="j-src320-wrapper" style="display:none;">
-                            <div class="am-input-group am-input-group-sm am-margin-bottom-sm" data-am-popover="{content: '音乐链接 (320k)', trigger: 'hover'}">
+                            <div class="am-input-group am-input-group-sm am-margin-bottom-sm" data-am-popover="{content: '<?php echo ms_t('track.link320'); ?>', trigger: 'hover'}">
                                 <span class="am-input-group-label"><i class="am-icon-music am-icon-fw"></i></span>
                                 <input id="j-src320" class="am-form-field" readonly>
                                 <span class="am-input-group-btn">
@@ -347,7 +352,7 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
                         </div>
                         
                         <div class="am-u-lg-6">
-                            <div class="am-input-group am-input-group-sm am-margin-bottom-sm" data-am-popover="{content: '音乐链接 (128k)', trigger: 'hover'}">
+                            <div class="am-input-group am-input-group-sm am-margin-bottom-sm" data-am-popover="{content: '<?php echo ms_t('track.link128'); ?>', trigger: 'hover'}">
                                 <span class="am-input-group-label"><i class="am-icon-music am-icon-fw"></i></span>
                                 <input id="j-src" class="am-form-field" readonly>
                                 <span class="am-input-group-btn">
@@ -359,14 +364,14 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
                     </div>
 
                     <details class="am-margin-bottom-sm">
-                        <summary><i class="am-icon-list"></i> 显示歌曲信息 (ID / 歌词 / 名称 / 作者)</summary>
+                        <summary><i class="am-icon-list"></i> <?php echo ms_t('classic.showInfo'); ?></summary>
                         <div class="am-margin-top-sm">
                             <div class="am-g">
                                 <div class="am-u-lg-6">
                                     <div class="am-input-group am-input-group-sm am-margin-bottom-sm">
                                         <span class="am-input-group-label"><i class="am-icon-list-ol am-icon-fw"></i></span>
                                         <input id="j-songid" class="am-form-field" readonly>
-                                        <span class="am-input-group-btn"><button class="am-btn am-btn-default j-copy-btn" data-clipboard-target="#j-songid" title="复制"><i class="am-icon-copy"></i></button></span>
+                                        <span class="am-input-group-btn"><button class="am-btn am-btn-default j-copy-btn" data-clipboard-target="#j-songid" title="<?php echo ms_t('track.copy'); ?>"><i class="am-icon-copy"></i></button></span>
                                     </div>
                                 </div>
                                 <div class="am-u-lg-6">
@@ -385,14 +390,14 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
                                     <div class="am-input-group am-input-group-sm am-margin-bottom-sm">
                                         <span class="am-input-group-label"><i class="am-icon-tag am-icon-fw"></i></span>
                                         <input id="j-name" class="am-form-field" readonly>
-                                        <span class="am-input-group-btn"><button class="am-btn am-btn-default j-copy-btn" data-clipboard-target="#j-name" title="复制"><i class="am-icon-copy"></i></button></span>
+                                        <span class="am-input-group-btn"><button class="am-btn am-btn-default j-copy-btn" data-clipboard-target="#j-name" title="<?php echo ms_t('track.copy'); ?>"><i class="am-icon-copy"></i></button></span>
                                     </div>
                                 </div>
                                 <div class="am-u-lg-6">
                                     <div class="am-input-group am-input-group-sm am-margin-bottom-sm">
                                         <span class="am-input-group-label"><i class="am-icon-user am-icon-fw"></i></span>
                                         <input id="j-author" class="am-form-field" readonly>
-                                        <span class="am-input-group-btn"><button class="am-btn am-btn-default j-copy-btn" data-clipboard-target="#j-author" title="复制"><i class="am-icon-copy"></i></button></span>
+                                        <span class="am-input-group-btn"><button class="am-btn am-btn-default j-copy-btn" data-clipboard-target="#j-author" title="<?php echo ms_t('track.copy'); ?>"><i class="am-icon-copy"></i></button></span>
                                     </div>
                                 </div>
                             </div>
@@ -401,18 +406,18 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
 
                     <div class="action-row">
                         <button type="button" class="am-btn am-btn-primary am-btn-sm am-radius" id="j-transcode-btn">
-                            <i class="am-icon-cogs"></i> 转码并下载
+                            <i class="am-icon-cogs"></i> <?php echo ms_t('track.transcode'); ?>
                         </button>
                         <button type="button" class="am-btn am-btn-warning am-btn-sm am-radius" id="j-add-to-list">
-                            <i class="am-icon-plus"></i> 添加到下载列表
+                            <i class="am-icon-plus"></i> <?php echo ms_t('track.addList'); ?>
                         </button>
                     </div>
                     
                     <div id="j-single-progress" style="display: none; margin-top: -10px; margin-bottom: 20px; width: 100%;">
-                        <div style="font-size: 12px; color: #666; margin-bottom: 3px;" id="j-pull-text">正在拉取源文件... <span id="j-pull-percent">0%</span></div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 3px;" id="j-pull-text"><?php echo ms_t('track.pullText'); ?> <span id="j-pull-percent">0%</span></div>
                         <progress id="j-pull-bar" value="0" max="100" style="width: 100%; height: 6px; margin-bottom: 10px;"></progress>
                         
-                        <div style="font-size: 12px; color: #666; margin-bottom: 3px;" id="j-trans-text">正在处理... <span id="j-trans-percent">0%</span></div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 3px;" id="j-trans-text"><?php echo ms_t('track.transText'); ?> <span id="j-trans-percent">0%</span></div>
                         <progress id="j-trans-bar" value="0" max="100" style="width: 100%; height: 6px;"></progress>
                     </div>
 
@@ -422,33 +427,33 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
                 </form>
 
                 <div class="am-u-md-12 am-u-sm-centered am-margin-vertical music-tips">
-                    <h4>帮助：</h4>
-                    <p><b>标红</b> 为 <strong>音乐 ID</strong>，<u>下划线</u> 表示 <strong>音乐地址</strong></p>
+                    <h4><?php echo ms_t('help.title'); ?></h4>
+                    <p><?php echo ms_t('classic.helpTip'); ?></p>
                     <ul>
-                        <li>蜻蜓 FM 的音乐 ID 需要使用 <code>| (管道符)</code> 组合，例如 <code>158696|5266259</code></li>
+                        <li><?php echo ms_t('classic.helpPipe'); ?></li>
                     </ul>
                     <blockquote id="j-quote" class="music-overflow">
-                        <p><span>网易：</span><u>https://music.163.com/#/song?id=<b>25906124</b></u></p>
+                        <p><span><?php echo ms_t('site.netease'); ?>:</span><u>https://music.163.com/#/song?id=<b>25906124</b></u></p>
                         <p><span>ＱＱ：</span><u>https://y.qq.com/n/yqq/song/<b>002B2EAA3brD5b</b>.html</u></p>
-                        <p><span>酷狗：</span><u>http://www.kugou.com/song/#hash=<b>08228af3cb404e8a4e7e9871bf543ff6</b></u></p>
-                        <p><span>酷我：</span><u>https://www.kuwo.cn/play_detail/<b>175264544</b>/</u></p>
-                        <p><span>千千：</span><u>https://music.taihe.com/song/<b>266069</b></u></p>
-                        <p><span>一听：</span><u>https://www.1ting.com/player/b6/player_<b>357838</b>.html</u></p>
-                        <p><span>咪咕：</span><u>https://music.migu.cn/v3/music/song/<b>477803</b></u></p>
-                        <p><span>荔枝：</span><u>https://www.lizhi.fm/1947925/<b>2498707770886461446</b></u></p>
-                        <p><span>蜻蜓：</span><u>https://www.qingting.fm/channels/<b>158696</b>/programs/<b>5266259</b></u></p>
-                        <p><span>喜马拉雅：</span><u>https://www.ximalaya.com/51701370/sound/<b>24755731</b></u></p>
-                        <p><span>5sing原创：</span><u>http://5sing.kugou.com/yc/<b>3082899</b>.html</u></p>
-                        <p><span>5sing翻唱：</span><u>http://5sing.kugou.com/fc/<b>14369766</b>.html</u></p>
-                        <p><span>全民K歌：</span>只支持根据ID或地址解析，不支持搜索名称</p>
+                        <p><span><?php echo ms_t('site.kugou'); ?>:</span><u>http://www.kugou.com/song/#hash=<b>08228af3cb404e8a4e7e9871bf543ff6</b></u></p>
+                        <p><span><?php echo ms_t('site.kuwo'); ?>:</span><u>https://www.kuwo.cn/play_detail/<b>175264544</b>/</u></p>
+                        <p><span><?php echo ms_t('site.baidu'); ?>:</span><u>https://music.taihe.com/song/<b>266069</b></u></p>
+                        <p><span><?php echo ms_t('site.1ting'); ?>:</span><u>https://www.1ting.com/player/b6/player_<b>357838</b>.html</u></p>
+                        <p><span><?php echo ms_t('site.migu'); ?>:</span><u>https://music.migu.cn/v3/music/song/<b>477803</b></u></p>
+                        <p><span><?php echo ms_t('site.lizhi'); ?>:</span><u>https://www.lizhi.fm/1947925/<b>2498707770886461446</b></u></p>
+                        <p><span><?php echo ms_t('site.qingting'); ?>:</span><u>https://www.qingting.fm/channels/<b>158696</b>/programs/<b>5266259</b></u></p>
+                        <p><span><?php echo ms_t('site.ximalaya'); ?>:</span><u>https://www.ximalaya.com/51701370/sound/<b>24755731</b></u></p>
+                        <p><span><?php echo ms_t('site.5singyc'); ?>:</span><u>http://5sing.kugou.com/yc/<b>3082899</b>.html</u></p>
+                        <p><span><?php echo ms_t('site.5singfc'); ?>:</span><u>http://5sing.kugou.com/fc/<b>14369766</b>.html</u></p>
+                        <p><span><?php echo ms_t('site.kg'); ?>:</span><?php echo ms_t('classic.kgNote'); ?></p>
                     </blockquote>
-                    <div id="j-more" class="music-more">查看更多</div>
+                    <div id="j-more" class="music-more"><?php echo ms_t('help.more'); ?></div>
                 </div>
             </div>
         </div>
     </section>
     <footer class="footer">
-        <p class="am-text-sm">v<?php echo MC_VERSION; ?>&nbsp;&copy;&nbsp;<?php echo date('Y'); ?>&nbsp;<a href="javascript:void(0)" data-am-modal="{target: '#copr-info'}">免责声明</a></p>
+        <p class="am-text-sm">v<?php echo MC_VERSION; ?>&nbsp;&copy;&nbsp;<?php echo date('Y'); ?>&nbsp;<a href="javascript:void(0)" data-am-modal="{target: '#copr-info'}"><?php echo ms_t('nav.disclaimer'); ?></a></p>
     </footer>
 
     <!-- 悬浮球组 -->
@@ -467,40 +472,40 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
     <!-- 下载列表管理弹窗 -->
     <div class="custom-modal" id="j-download-panel">
         <div class="custom-modal-header">
-            <span><i class="am-icon-list"></i> 下载列表管理</span>
+            <span><i class="am-icon-list"></i> <?php echo ms_t('download.title'); ?></span>
             <i class="am-icon-close close-btn" id="j-panel-close"></i>
         </div>
         <div class="custom-modal-body">
             <ul class="download-list" id="j-download-list-ul"></ul>
             <div id="j-download-progress" style="display: none; margin-top: 10px; text-align: center; color: #0e90d2; font-weight: bold; font-size: 14px; white-space: pre-wrap;">
-                准备中...
+                <?php echo ms_t('download.preparing'); ?>
             </div>
         </div>
         <div class="custom-modal-footer">
-            <button class="am-btn am-btn-success am-btn-sm am-btn-block" id="j-download-all-128"><i class="am-icon-download"></i> 下载列表中所有 128k</button>
-            <button class="am-btn am-btn-danger am-btn-sm am-btn-block" id="j-download-all-320" style="margin-top: 5px; display:none;"><i class="am-icon-download"></i> 下载列表中所有 320k</button>
+            <button class="am-btn am-btn-success am-btn-sm am-btn-block" id="j-download-all-128"><i class="am-icon-download"></i> <?php echo ms_t('download.all128'); ?></button>
+            <button class="am-btn am-btn-danger am-btn-sm am-btn-block" id="j-download-all-320" style="margin-top: 5px; display:none;"><i class="am-icon-download"></i> <?php echo ms_t('download.all320'); ?></button>
             <button class="am-btn am-btn-success am-btn-sm am-btn-block" id="j-transcode-all" style="margin-top: 5px;">
-                <i class="am-icon-cogs"></i> 批量转码列表中所有
+                <i class="am-icon-cogs"></i> <?php echo ms_t('download.transcodeAll'); ?>
             </button>
-            <button class="am-btn am-btn-default am-btn-sm am-btn-block" id="j-clear-list" style="margin-top: 5px;"><i class="am-icon-trash"></i> 清空列表</button>
+            <button class="am-btn am-btn-default am-btn-sm am-btn-block" id="j-clear-list" style="margin-top: 5px;"><i class="am-icon-trash"></i> <?php echo ms_t('download.clear'); ?></button>
         </div>
     </div>
 
     <!-- 设置弹窗 -->
     <div class="custom-modal" id="j-settings-panel">
         <div class="custom-modal-header">
-            <span><i class="am-icon-cogs"></i> 全局设置</span>
+            <span><i class="am-icon-cogs"></i> <?php echo ms_t('classic.settings'); ?></span>
             <i class="am-icon-close close-btn" id="j-settings-close"></i>
         </div>
         <div class="custom-modal-body">
             <div class="settings-form-group">
-                <label>自定义命名格式：</label>
-                <input type="text" id="j-name-format" class="am-form-field" value="{title}" placeholder="可用变量: {title}, {author}, {songid}, {quality}, {random}">
+                <label><?php echo ms_t('settings.nameFormat'); ?></label>
+                <input type="text" id="j-name-format" class="am-form-field" value="{title}" placeholder="<?php echo ms_t('placeholder.vars'); ?>">
             </div>
 
             <!-- 统一转码设置 -->
             <div class="settings-form-group" style="margin-top: 20px; border-top: 1px dashed #eee; padding-top: 15px;">
-                <label>全局转码/导出设置：</label>
+                <label><?php echo ms_t('settings.transcode'); ?></label>
                 
                 <div style="display: flex; gap: 10px; margin-bottom: 10px;">
                     <select id="j-transcode-fmt" class="am-form-field" style="width: 40%;">
@@ -509,17 +514,17 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
                         <option value="wav">WAV (.wav)</option>
                         <option value="flac">FLAC (.flac)</option>
                     </select>
-                    <input type="number" id="j-transcode-sr" class="am-form-field" value="48000" step="100" placeholder="采样率 (Hz)" style="width: 60%;">
+                    <input type="number" id="j-transcode-sr" class="am-form-field" value="48000" step="100" placeholder="<?php echo ms_t('transcode.sampleRate'); ?>" style="width: 60%;">
                 </div>
 
                 <div style="display: flex; gap: 10px; margin-bottom: 10px;">
                     <select id="j-transcode-ch" class="am-form-field" style="width: 50%;">
-                        <option value="1">单声道 (Mono)</option>
-                        <option value="2">立体声 (Stereo)</option>
+                        <option value="1"><?php echo ms_t('transcode.mono'); ?></option>
+                        <option value="2"><?php echo ms_t('transcode.stereo'); ?></option>
                     </select>
                     
                     <!-- 码率 (仅 Opus 显示) -->
-                    <input type="number" id="j-transcode-br" class="am-form-field" value="128" step="1" placeholder="码率(0=VBR)" style="width: 50%;">
+                    <input type="number" id="j-transcode-br" class="am-form-field" value="128" step="1" placeholder="<?php echo ms_t('transcode.bitrate'); ?>" style="width: 50%;">
                 </div>
 
                 <!-- 位深 (仅 WAV/FLAC 显示) -->
@@ -537,47 +542,60 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
             <!-- 其他开关 -->
             <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px; border-top: 1px dashed #eee; padding-top: 15px;">
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    <input type="checkbox" id="j-record-query-toggle" style="vertical-align: middle; margin-right: 5px;"> 记录搜索关键词
+                    <input type="checkbox" id="j-record-query-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.recordQuery'); ?>
                 </label>
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    <input type="checkbox" id="j-record-search-toggle" style="vertical-align: middle; margin-right: 5px;"> 记录搜索结果歌曲
+                    <input type="checkbox" id="j-record-search-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.recordSearch'); ?>
                 </label>
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    <input type="checkbox" id="j-record-play-toggle" style="vertical-align: middle; margin-right: 5px;"> 记录播放历史
+                    <input type="checkbox" id="j-record-play-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.recordPlay'); ?>
                 </label>
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    <input type="checkbox" id="j-record-download-toggle" style="vertical-align: middle; margin-right: 5px;"> 记录下载历史
+                    <input type="checkbox" id="j-record-download-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.recordDownload'); ?>
                 </label>
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    <input type="checkbox" id="j-persist-toggle" style="vertical-align: middle; margin-right: 5px;"> 持久化存储下载列表
+                    <input type="checkbox" id="j-persist-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.persist'); ?>
                 </label>
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    <input type="checkbox" id="j-use-320-toggle" style="vertical-align: middle; margin-right: 5px;"> 使用 320k 音频（如果有）作为转码源
+                    <input type="checkbox" id="j-use-320-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.use320'); ?>
                 </label>
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    <input type="checkbox" id="j-autoplay-toggle" style="vertical-align: middle; margin-right: 5px;"> 自动开始播放
+                    <input type="checkbox" id="j-autoplay-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.autoplay'); ?>
                 </label>
                 <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
-                    每页显示歌曲数: <input type="number" id="j-page-size" value="10" min="1" max="50" style="width: 60px; padding: 2px; margin-left: 5px;">
+                    <input type="checkbox" id="j-play-320-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.play320'); ?>
+                </label>
+                <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
+                    <input type="checkbox" id="j-show-unplayable-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.showUnplayable'); ?>
+                </label>
+                <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
+                    <input type="checkbox" id="j-show-trial-toggle" style="vertical-align: middle; margin-right: 5px;"> <?php echo ms_t('settings.showTrial'); ?>
+                </label>
+                <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
+                    <?php echo ms_t('settings.trialThreshold'); ?>: <input type="number" id="j-trial-threshold" value="30" min="5" max="600" step="5" style="width: 70px; padding: 2px; margin-left: 5px;">
+                </label>
+                <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
+                    <?php echo ms_t('settings.motion'); ?>:
+                    <select id="j-motion" class="am-form-field" style="width: 110px; display: inline-block; margin-left: 5px;">
+                        <option value="more"><?php echo ms_t('settings.motionMore'); ?></option>
+                        <option value="full"><?php echo ms_t('settings.motionFull'); ?></option>
+                        <option value="lite"><?php echo ms_t('settings.motionLite'); ?></option>
+                        <option value="none"><?php echo ms_t('settings.motionNone'); ?></option>
+                    </select>
+                </label>
+                <label style="cursor: pointer; font-size: 13px; font-weight: normal;">
+                    <?php echo ms_t('settings.pageSize'); ?>: <input type="number" id="j-page-size" value="10" min="1" max="50" style="width: 60px; padding: 2px; margin-left: 5px;">
                 </label>
             </div>
 
             <!-- 帮助说明 -->
             <details style="margin-top: 20px; font-size: 13px; color: #888; border-top: 1px dashed #eee; padding-top: 15px; line-height: 1.8;">
-                <summary style="cursor: pointer; font-weight: bold; color: #333;">帮助与说明</summary>
+                <summary style="cursor: pointer; font-weight: bold; color: #333;"><?php echo ms_t('classic.helpTitle'); ?></summary>
                 <div style="margin-top: 10px;">
-                    <b>支持变量：</b><br>
-                    {title} - 歌名<br>
-                    {author} - 歌手<br>
-                    {songid} - 歌曲ID<br>
-                    {quality} - 音质 (转码时为格式+参数)<br>
-                    {random} - 随机数
+                    <?php echo ms_t('classic.varsBody'); ?>
                 </div>
                 <div style="margin-top: 10px;">
-                    <b>注意事项：</b><br>
-                    1. 修改设置后自动生效。<br>
-                    2. 如果下载没有自动保存，请检查浏览器是否拦截了“多个文件下载”的弹窗。<br>
-                    3. 转码需浏览器支持 WebCodecs。
+                    <?php echo ms_t('classic.notesBody'); ?>
                 </div>
             </details>
         </div>
@@ -586,17 +604,17 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
     <div class="am-popup" id="copr-info">
         <div class="am-popup-inner">
             <div class="am-popup-hd">
-                <h4 class="am-popup-title">免责声明</h4>
+                <h4 class="am-popup-title"><?php echo ms_t('nav.disclaimer'); ?></h4>
                 <span data-am-modal-close class="am-close">&times;</span>
             </div>
             <div class="am-popup-bd">
-                <p>本站音频文件来自各网站接口，本站不会修改任何音频文件</p>
-                <p>音频版权来自各网站，本站只提供数据查询服务，不提供任何音频存储和贩卖服务</p>
+                <p><?php echo ms_t('disclaimer.text1'); ?></p>
+                <p><?php echo ms_t('disclaimer.text2'); ?></p>
             </div>
         </div>
     </div>
     
-    <a class="classic-switch" href="?" title="返回新版界面">返回新版界面</a>
+    <a class="classic-switch" href="?" title="<?php echo ms_t('classic.toNew'); ?>"><?php echo ms_t('classic.toNew'); ?></a>
     <style>
       .classic-switch { position: fixed; right: 14px; bottom: 14px; z-index: 9999; padding: 8px 13px; border-radius: 999px; background: rgba(45,62,80,.92); color: #fff; font-size: 12px; text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
       .classic-switch:hover { color: #fff; background: #0e90d2; text-decoration: none; }
@@ -644,7 +662,7 @@ $ms_theme_mode = isset($ms_config['ms_theme']) ? (string) $ms_config['ms_theme']
       }
     </script>
     <script src="static/js/history.js?v=2.8.1"></script>
-    <script src="static/js/music.js?v=2.6.0"></script>
+    <script src="static/js/music.js?v=2.10.1"></script>
 </body>
 </html>
 

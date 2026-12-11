@@ -1,0 +1,261 @@
+# Music Searcher — 繁體中文
+meta.name = 繁體中文
+meta.html_lang = zh-Hant
+
+app.tagline = 搜遍全網 · 一處試聽
+app.title = 全網音樂檢索台
+app.eyebrow = SEARCH / STREAM / KEEP
+
+nav.library = 資料庫
+nav.history = 歷史記錄
+nav.downloads = 下載佇列
+nav.appearance = 外觀
+nav.settings = 下載與轉碼設定
+nav.classic = 經典介面
+nav.disclaimer = 免責聲明
+nav.logout = 登出
+
+theme.dark = 深色
+theme.light = 淺色
+
+hero.title = 把想聽的，<span>一次找到。</span>
+hero.desc = 網易雲、QQ 音樂、酷狗、酷我、咪咕、喜馬拉雅……<br>輸入歌名或歌曲 ID，剩下的交給這裡。
+hero.sources = 個來源
+hero.skins = 套外觀
+hero.searches = 次檢索
+
+search.mode = 搜尋方式
+search.hint = 支援名稱 / ID / 頁面網址
+search.name = 名稱
+search.id = 歌曲 ID
+search.url = 頁面網址
+search.placeholder = 例如：不要說話 陳奕迅
+search.submit = 搜尋
+search.loading = 正在搜尋...
+search.shortcut = 搜尋 · 返回
+
+empty.title = 還沒有開始檢索
+empty.desc = 在上方輸入歌名，或切換「歌曲 ID / 頁面網址」。
+
+results.now = 正在試聽
+results.newSearch = 新搜尋
+track.transcode = 轉碼並下載
+track.addList = 加入下載清單
+track.sourceLinks = 音源直連（128k / 320k）
+track.link320 = 320k 直連
+track.link320Same = 320k 直鏈（與 128k 指向同一檔案）
+track.link128 = 128k 直連
+track.link128Classic = 128k 傳統直鏈（music.163.com）
+track.link128New = 128k 新版直鏈（CDN）
+track.download = 下載
+track.details = 歌曲資訊 / 歌詞 / 頁面網址
+track.pageUrl = 頁面網址
+track.songId = 歌曲 ID
+track.lyric = 歌詞
+track.open = 開啟
+track.copy = 複製
+footer.note = 資料來自各音樂平台，本站只做檢索與試聽。
+
+settings.title = 帳號與偏好設定
+settings.account = 目前帳號
+settings.avatar = 上傳頭像
+settings.avatarHint = svg / ico / png / jpg / webp / gif，最大 2 MB
+settings.nameFormat = 自訂命名格式
+settings.searchPlay = 搜尋與播放
+settings.defaultType = 預設來源
+settings.volume = 音量
+settings.lyrics = 播放器顯示歌詞
+settings.play320 = 有 320k 音源時用 320k 播放
+settings.show320Hint = 顯示 320k 同源提示
+settings.autoplay = 自動播放
+settings.showUnplayable = 顯示無法播放的歌曲
+settings.showTrial = 顯示試聽片段歌曲
+settings.trialThreshold = 試聽門檻（秒）
+settings.pageSize = 每頁
+settings.pageSizeUnit = 首
+settings.interface = 介面
+settings.language = 語言
+settings.motion = 介面動效
+settings.motionFull = 完整
+settings.motionLite = 輕量
+settings.motionNone = 無
+settings.transcode = 轉碼輸出
+settings.record = 記錄到目前使用者資料庫
+settings.recordQuery = 記錄搜尋關鍵字
+settings.recordSearch = 記錄搜尋結果歌曲
+settings.recordPlay = 記錄播放歷史
+settings.recordDownload = 記錄下載歷史
+settings.persist = 持久化下載清單
+settings.use320 = 優先使用 320k 作為轉碼來源
+settings.lyricCache = 共享歌詞快取
+settings.lyricCacheHint = 歌詞正文保存在 store/lyric/，依內容 hash 去重；引用計數為 0 時清理檔案與條目。
+settings.cleanLyrics = 清理無用歌詞
+settings.dangerTitle = 註銷使用者
+settings.dangerHint = 永久刪除帳號、頭像、設定與全部歷史，無法復原。
+
+history.title = 搜尋 · 播放 · 下載歷史
+history.query = 關鍵字
+history.search = 搜尋
+history.play = 播放
+history.download = 下載
+history.all = 全部
+history.searchPlaceholder = 在歷史庫中搜尋歌名 / 歌手 / 關鍵字
+history.clearKind = 清空目前分類
+history.clearAll = 清空全部
+history.more = 載入更多
+history.newest = 依時間倒序
+
+appearance.title = 選擇一套外觀
+appearance.hint = 外觀設定位於 appearance/，新增一套即可擴充。
+appearance.auto = 跟隨系統
+appearance.light = 淺色
+appearance.dark = 深色
+
+download.title = 下載佇列
+download.all128 = 下載清單全部 128k
+download.all320 = 下載清單全部 320k
+download.transcodeAll = 批次轉碼清單
+download.clear = 清空清單
+download.preparing = 準備中...
+
+common.cancel = 取消
+common.confirm = 確定
+common.close = 關閉
+
+disclaimer.title = 免責聲明
+disclaimer.text1 = 本站音訊檔案來自各網站介面，本站不會修改任何音訊檔案。
+disclaimer.text2 = 音訊版權來自各網站，本站只提供資料查詢服務，不提供任何音訊儲存和販售服務。
+
+login.kicker = 私享音樂庫
+login.title = 你的檢索，<br><span>只屬於你。</span>
+login.desc = 每個帳號擁有獨立的設定與歷史資料庫。登入後才會進入主介面，搜尋、試聽、下載和外觀選擇都不會跨帳號混在一起。
+login.cookieNote = 登入狀態保存在此瀏覽器，直到主動登出
+login.cardTitle = 登入 / 建立帳號
+login.cardSub = 首次使用會自動建立獨立資料庫；已有帳號直接輸入原密碼。
+login.username = 使用者名稱
+login.usernamePlaceholder = 中文 / 字母 / 數字，1-32 位
+login.password = 密碼
+login.passwordPlaceholder = 至少 6 位
+login.submit = 進入音樂庫
+login.users = 已有帳號
+login.note = 登入狀態保存在本機 Cookie，使用者名稱、頭像、設定與歷史保存在伺服器。<br>登出只清除登入狀態，不會刪除帳號資料。
+login.classic = ← 返回經典介面
+# ---- 站點名稱 ----
+site.netease = 網易
+site.qq = QQ 音樂
+site.kugou = 酷狗
+site.kuwo = 酷我
+site.baidu = 千千
+site.1ting = 一聽
+site.migu = 咪咕
+site.lizhi = 荔枝
+site.qingting = 蜻蜓
+site.ximalaya = 喜馬拉雅
+site.5singyc = 5sing原創
+site.5singfc = 5sing翻唱
+site.kg = 全民K歌
+
+# ---- 通用 ----
+theme.auto = 跟隨系統
+common.copied = 已複製
+common.none = 暫無
+common.unknownSong = 未知歌曲
+common.thisSong = 該歌曲
+cover.art = 搜尋結果封面牆
+settings.languageAuto = 跟隨系統
+settings.motionMore = 更多
+
+# ---- 清單 ----
+list.empty = 尚無任務
+list.more = 載入更多
+list.loading = 請稍候...
+list.noMore = 沒有了
+list.retry = 載入失敗，點擊重試
+list.hiddenPrefix = 已隱藏
+list.hiddenDead = 首無法播放
+list.hiddenTrial = 首僅試聽
+list.hiddenJoin = 、
+list.hiddenSuffix = （可在設定中開啟）
+
+download.added = 已加入下載清單
+download.inList = 已在清單中
+download.has320 = 有320k
+download.k128 = 128k
+download.k320 = 320k
+
+# ---- 提示 ----
+alert.needSong = 請先解析並播放該歌曲
+alert.noPlayable = 這些結果都沒有可播放的音源（可能需要會員或已下架）
+alert.skipDead = 《{title}》無法播放，已跳過
+alert.fallback128 = 320k 連結已失效，已切回 128k 播放
+alert.playerInitFailed = 播放器初始化失敗，僅顯示歌曲資訊
+alert.no128 = 暫無 128k 連結
+alert.no320 = 暫無 320k 連結
+alert.exportOk = 匯出成功！
+alert.failed = 失敗
+alert.persistOn = 已開啟持久化
+alert.persistOff = 已關閉持久化
+alert.confirmClear = 再次點擊確認清空清單
+alert.cleared = 清單已清空
+alert.switchingLang = 正在切換語言...
+alert.badFile = 檔案異常：體積過小，可能受版權限制或網路錯誤
+alert.netFail = 網路請求失敗
+alert.netError = 網路錯誤
+alert.timeout = 連結逾時
+alert.serverDown = 伺服器好像罷工了
+alert.requestFail = 出了點小問題，請重試
+alert.requestTimeout = 請求逾時，請稍後重試
+alert.validName = 將 名稱 和 作者 一起輸入可提高匹配度
+alert.validInput = 輸入錯誤，請查看下面的說明
+
+placeholder.name = 例如: 不要說話 陳奕迅
+placeholder.id = 例如: 25906124
+placeholder.url = 例如: http://music.163.com/#/song?id=25906124
+
+title.playing = 正在播放: {title} - {author}
+# ---- 杂项（本轮补全） ----
+track.titlePlaceholder = 歌曲名稱
+track.artistPlaceholder = 歌手
+track.pullText = 正在取得來源檔案...
+track.transText = 正在處理...
+help.title = 支援站點與網址範例
+help.more = 查看更多
+help.kgNote = 請使用歌曲 ID 或頁面網址。
+netease.legacyTitle = 網易雲回退模式
+netease.legacyBody = 未偵測到本機增強介面（<code>@neteasecloudmusicapienhanced</code>），已改用網易雲公開介面檢索：僅能取得 128k 音源，<strong>暫不提供 320k</strong>，部分付費／版權歌曲可能無法試聽。
+transcode.sampleRate = 取樣率
+transcode.bitrate = 位元率 (0=VBR)
+transcode.mono = 單聲道
+transcode.stereo = 立體聲
+history.subtitle = 搜尋 · 播放 · 下載紀錄
+classic.musicName = 音樂名稱
+classic.musicId = 音樂 ID
+classic.musicUrl = 音樂位址
+classic.searching = 正在搜尋相關音樂...
+classic.back = 成功 Get √ 返回繼續
+classic.showInfo = 顯示歌曲資訊 (ID / 歌詞 / 名稱 / 作者)
+classic.helpTip = <b>標紅</b> 為 <strong>音樂 ID</strong>，<u>底線</u> 表示 <strong>音樂位址</strong>
+classic.helpPipe = 蜻蜓 FM 的音樂 ID 需要使用 <code>| (管道符)</code> 組合，例如 <code>158696|5266259</code>
+classic.helpTitle = 說明與協助
+classic.varsBody = <b>支援變數：</b><br>\n{title} - 歌名<br>\n{author} - 歌手<br>\n{songid} - 歌曲ID<br>\n{quality} - 音質 (轉碼時為格式+參數)<br>\n{random} - 隨機數
+classic.notesBody = <b>注意事項：</b><br>\n1. 修改設定後自動生效。<br>\n2. 若下載沒有自動儲存，請檢查瀏覽器是否攔截了「多個檔案下載」的彈窗。<br>\n3. 轉碼需瀏覽器支援 WebCodecs。
+classic.guest = 訪客模式
+classic.guestNote = 不記錄任何歷史，列表與設定不可用
+classic.login = 登入 / 建立帳號
+classic.currentUser = 目前帳號：
+classic.toNew = 新版介面（可登出）
+classic.settings = 全域設定
+classic.kgNote = 僅支援依 ID 或位址解析，不支援搜尋名稱
+placeholder.vars = 可用變數: {title}, {author}, {songid}, {quality}, {random}
+settings.theme = 主題
+
+# ---- 下载队列 v2.3.0 ----
+download.idle = 閒置
+download.dragHint = 拖曳左側把手可調整下載順序
+download.start = 開始下載
+download.allDone = 全部完成
+download.busy = 佇列正在執行，先讓它跑完
+download.remove = 移除
+alert.copied = 已複製
+alert.noLink = 暫無連結
+settings.writeMeta=下載時寫入歌曲中繼資料（標題 / 歌手 / 專輯 / 年份 / 歌詞 / 封面）

@@ -12,7 +12,7 @@
 // 定义核心
 define('MC_CORE', true);
 // 定义版本
-define('MC_VERSION', '2.0.0');
+define('MC_VERSION', '2.4.0');
 
 // 核心文件目录
 define('MC_CORE_DIR', __DIR__ . '/core');
@@ -79,6 +79,17 @@ $ms_auth = new \auth\Auth();
 $ms_is_ajax = server('HTTP_X_REQUESTED_WITH') === 'XMLHttpRequest';
 $ms_is_classic = !empty($_GET['classic']);
 
+// 语言：登录后跟随账号配置，未登录按浏览器 Accept-Language 猜
+include_once MC_CORE_DIR . '/i18n.php';
+$ms_lang_pref = 'auto';
+if ($ms_auth->check()) {
+    $ms_lang_config = $ms_auth->configAll();
+    if (isset($ms_lang_config['ms_lang']) && $ms_lang_config['ms_lang'] !== '') {
+        $ms_lang_pref = (string) $ms_lang_config['ms_lang'];
+    }
+}
+$ms_lang = i18n::boot($ms_lang_pref);
+
 if (!$ms_auth->check()) {
     if ($ms_is_ajax) {
         // 游客经典界面的搜索请求也走这个入口；不写历史，不返回主界面。
@@ -142,6 +153,15 @@ if (server('HTTP_X_REQUESTED_WITH') === 'XMLHttpRequest') {
 
     if ($music_response['error']) {
         response('', $music_response['code'], '(°ー°〃) ' . $music_response['error']);
+    }
+
+    // 网易云走了公开接口回退（无本地 Enhanced API）：告知前端，结果页底部提示“无 320k”
+    $music_is_netease = ($music_type === 'netease');
+    if (!$music_is_netease && is_array($music_response) && isset($music_response[0]['type'])) {
+        $music_is_netease = ($music_response[0]['type'] === 'netease');
+    }
+    if ($music_is_netease && \site\netease::$mode === 'legacy') {
+        header('X-Music-Mode: netease-legacy');
     }
 
     response($music_response, 200, '');

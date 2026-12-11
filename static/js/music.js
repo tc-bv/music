@@ -1,6 +1,12 @@
 'use strict';
 
 $(function() {
+  // 文案统一走服务端注入的语言包（window.MSLang，来自 languages/*.lng）
+  function L(key, fallback) {
+    var dict = window.MSLang || {};
+    return dict[key] || fallback || key;
+  }
+
   function q(key) {
     var value = null;
     var tmp = [];
@@ -34,14 +40,39 @@ $(function() {
   }
 
   function fitSourceFields() {
+    var supportsFieldSizing = window.CSS && CSS.supports && CSS.supports('field-sizing: content');
     setTimeout(function() {
       ['#j-src', '#j-src320', '#j-link'].forEach(function(sel) {
-        fitTextarea(document.querySelector(sel));
+        var el = document.querySelector(sel);
+        if (!el) return;
+        // 支持 field-sizing 时交给浏览器按内容撑开，内联 height 反而会把它压回固定行高
+        if (supportsFieldSizing) { el.style.height = ''; return; }
+        el.style.height = 'auto';
+        var h = el.scrollHeight + 2;
+        el.style.height = Math.max(74, Math.min(h, 152)) + 'px';
       });
     }, 40);
   }
 
   $(window).on('resize', fitSourceFields);
+  $(document).on('toggle', '.ms-source-drawer', function () { fitSourceFields(); });
+
+  // 直链很长，手动框选很容易漏字符，给个一键复制
+  $(document).on('click', '[data-copy-target]', function () {
+      var sel = $(this).attr('data-copy-target');
+      var el = document.querySelector(sel);
+      if (!el || !el.value) return showToast(L('alert.noLink', '暂无链接'));
+      var done = function () { showToast(L('alert.copied', '已复制')); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(el.value).then(done, function () {
+              el.removeAttribute('readonly'); el.select(); document.execCommand('copy');
+              el.setAttribute('readonly', 'readonly'); done();
+          });
+      } else {
+          el.removeAttribute('readonly'); el.select(); document.execCommand('copy');
+          el.setAttribute('readonly', 'readonly'); done();
+      }
+  });
 
   function showToast(msg) {
       var $toast = $('#j-toast');
@@ -80,6 +111,14 @@ $(function() {
       isPersist: configValue('mc_persist_list', 'false') === 'true',
       use320ForTranscode: configValue('mc_use_320_transcode', 'false') === 'true',
       autoplay: configValue('mc_autoplay', 'true') !== 'false',
+      play320: configValue('mc_play_320', 'true') !== 'false',
+      showUnplayable: configValue('mc_show_unplayable', 'false') === 'true',
+      showTrial: configValue('mc_show_trial', 'false') === 'true',
+      show320Hint: configValue('mc_show_320_hint', 'false') === 'true',
+      writeMeta: configValue('mc_write_meta', 'true') !== 'false',
+      trialThreshold: parseInt(configValue('mc_trial_threshold', '30'), 10) || 30,
+      motion: configValue('mc_motion', 'full'),
+      lang: configValue('ms_lang', 'auto'),
       pageSize: parseInt(configValue('mc_page_size', '10'), 10) || 10,
       volume: Math.max(0, Math.min(1, parseFloat(configValue('mc_volume', '0.8'))) || 0.8),
       defaultType: configValue('mc_default_type', 'netease'),
@@ -93,6 +132,14 @@ $(function() {
   };
 
   // 4 类历史开关：任何一类关闭后，只停止对应写入，不影响搜索/播放/下载。
+  var activeSong = null;
+
+  function sync320Label(song) {
+      var same = !!(song && song.url_320_same);
+      $('#j-src320-label').text(same && settings.show320Hint
+          ? L('track.link320Same', '320k 直链（与 128k 指向同一文件）')
+          : L('track.link320', '320k 直链'));
+  }
   function historyEnabled(kind) {
       if (kind === 'search') return settings.recordSearch;
       if (kind === 'query') return settings.recordQuery;
@@ -119,6 +166,14 @@ $(function() {
   $('#j-persist-toggle').prop('checked', settings.isPersist);
   $('#j-use-320-toggle').prop('checked', settings.use320ForTranscode);
   $('#j-autoplay-toggle').prop('checked', settings.autoplay);
+  $('#j-play-320-toggle').prop('checked', settings.play320);
+  $('#j-show-unplayable-toggle').prop('checked', settings.showUnplayable);
+  $('#j-show-trial-toggle').prop('checked', settings.showTrial);
+  $('#j-show-320-hint-toggle').prop('checked', settings.show320Hint);
+  $('#j-write-meta-toggle').prop('checked', settings.writeMeta);
+  $('#j-trial-threshold').val(settings.trialThreshold);
+  $('#j-motion').val(settings.motion);
+  $('#j-language').val(settings.lang);
   $('#j-show-lrc-toggle').prop('checked', settings.showLrc);
   $('#j-page-size').val(settings.pageSize);
   $('#j-volume').val(settings.volume);
@@ -144,6 +199,68 @@ $(function() {
 
   var player = null;
   var playerList = [];
+  var rerunLastSearch = null;
+
+  // 切换“显示不可播 / 显示试听”后就地重跑上一次搜索（第 1 页），避免手工重输
+  function rerenderWithFilter() {
+      if (typeof rerunLastSearch === 'function') rerunLastSearch();
+  }
+
+  // ================== 阶段切换（搜索卡片 ↔ 结果页） ==================
+  function motionLevel() {
+      var level = document.documentElement.getAttribute('data-motion');
+      return (level === 'none' || level === 'lite' || level === 'more') ? level : 'full';
+  }
+
+  // 退场要等多久才换内容：无档直接切，其余按档位节奏走
+  function stageDelay(kind) {
+      var level = motionLevel();
+      if (level === 'lite') return kind === 'in' ? 110 : 80;
+      if (level === 'more') return kind === 'in' ? 300 : 260;
+      return kind === 'in' ? 180 : 150;
+  }
+
+  // 进场动画本身多长（用于清理 class，必须 >= CSS 里的 animation-duration）
+  function stageAnimSpan() {
+      var level = motionLevel();
+      if (level === 'lite') return 260;
+      if (level === 'more') return 760;
+      return 480;
+  }
+
+  function stageShowResults() {
+      var $search = $('#j-validator');
+      var $main = $('#j-main');
+      if (motionLevel() === 'none') {
+          $search.hide();
+          $main.show();
+          return;
+      }
+      var delay = stageDelay('in');
+      $search.addClass('ms-stage-out');
+      setTimeout(function() {
+          $search.hide().removeClass('ms-stage-out');
+          $main.show().addClass('ms-stage-in');
+          setTimeout(function() { $main.removeClass('ms-stage-in'); }, stageAnimSpan());
+      }, delay);
+  }
+
+  function stageShowSearch() {
+      var $search = $('#j-validator');
+      var $main = $('#j-main');
+      if (motionLevel() === 'none') {
+          $main.hide();
+          $search.show();
+          return;
+      }
+      var delay = stageDelay('out');
+      $main.addClass('ms-stage-out');
+      setTimeout(function() {
+          $main.hide().removeClass('ms-stage-out');
+          $search.show().addClass('ms-stage-in');
+          setTimeout(function() { $search.removeClass('ms-stage-in'); }, stageAnimSpan());
+      }, delay);
+  }
   var nopic = 'static/img/nopic.jpg';
   var qName = q('name'), qId = q('id'), qUrl = q('url'), qType = q('type');
   var siteTitle = document.title;
@@ -154,6 +271,230 @@ function getRandomVinyl() {
       return 'static/img/vinyl' + randomIndex + '.jpg'; 
       // 如果你下载的是 png，记得把 .jpg 改成 .png
   }
+  // ================== 画廊封面墙 ==================
+  function syncGalleryActive() {
+    var grid = document.getElementById('ms-gallery-grid');
+    if (!grid) return;
+    var cards = grid.querySelectorAll('.ms-gallery-card');
+    var active = player && typeof player.playIndex === 'number' ? player.playIndex : -1;
+    for (var i = 0; i < cards.length; i++) {
+      if (i === active) cards[i].setAttribute('aria-current', 'true');
+      else cards[i].removeAttribute('aria-current');
+    }
+  }
+
+  function renderGalleryGrid() {
+    var grid = document.getElementById('ms-gallery-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (!playerList.length) return;
+
+    var frag = document.createDocumentFragment();
+    playerList.forEach(function(song, idx) {
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ms-gallery-card';
+      card.setAttribute('aria-label', (song.title || L('common.unknownSong', '未知歌曲')) + ' - ' + (song.author || ''));
+      if (!isSongPlayable(song)) card.classList.add('ms-gallery-card--dead');
+
+      var img = document.createElement('img');
+      img.loading = idx < 12 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.alt = '';
+      img.src = song.pic || nopic;
+      img.onerror = function() { this.onerror = null; this.src = getRandomVinyl(); };
+      card.appendChild(img);
+
+      var index = document.createElement('span');
+      index.className = 'ms-gallery-card-index';
+      index.textContent = String(idx + 1).padStart(2, '0');
+      card.appendChild(index);
+
+      var meta = document.createElement('span');
+      meta.className = 'ms-gallery-card-meta';
+      var title = document.createElement('b');
+      title.textContent = song.title || L('common.unknownSong', '未知歌曲');
+      var author = document.createElement('small');
+      author.textContent = song.author || '';
+      meta.appendChild(title);
+      meta.appendChild(author);
+      card.appendChild(meta);
+
+      card.addEventListener('click', function() {
+        var li = document.querySelectorAll('.aplayer-list li')[idx];
+        if (li) {
+          li.click();
+          setTimeout(syncGalleryActive, 180);
+          return;
+        }
+        if (player && typeof player.setMusic === 'function') {
+          player.setMusic(idx);
+          player.play();
+          setTimeout(syncGalleryActive, 180);
+        }
+      });
+
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+    syncGalleryActive();
+  }
+
+  // ================== 播放容错（付费/版权受限歌曲） ==================
+  var playButtonHTML = '';
+
+  // 试听片段：服务端用 freeTrialInfo 打了 trial 标记；没有标记时按阈值兜底
+  function isTrialSong(song) {
+      if (!song) return false;
+      if (song.trial === true) return true;
+      var play = Number(song.play_duration || 0);
+      var full = Number(song.duration || 0);
+      if (play > 0 && full > 0 && play < settings.trialThreshold) return true;
+      return false;
+  }
+
+  // 按“显示无法播放 / 显示试听”过滤结果，返回被隐藏的数量用于提示
+  function filterSongs(list) {
+      var hiddenUnplayable = 0;
+      var hiddenTrial = 0;
+      var songs = [];
+      (list || []).forEach(function(song) {
+          if (!song) return;
+          if (song.unplayable === true && !settings.showUnplayable) { hiddenUnplayable++; return; }
+          if (isTrialSong(song) && !settings.showTrial) { hiddenTrial++; return; }
+          songs.push(song);
+      });
+      return { songs: songs, hiddenUnplayable: hiddenUnplayable, hiddenTrial: hiddenTrial };
+  }
+
+  // 320k 链接有时效性：保留 128k 原件，失败时可回退
+  function normalizeSong(song) {
+      if (!song) return song;
+      if (song.url && !song.__url128) song.__url128 = song.url;
+      return song;
+  }
+
+  function applyPlayUrl(song) {
+      if (!song) return song;
+      normalizeSong(song);
+      // 老逻辑：只要接口给了 320k 就用它，不再预探测、不再降级
+      if (settings.play320 && song.url_320) song.url = song.url_320;
+      else if (song.__url128) song.url = song.__url128;
+      return song;
+  }
+
+  function prepareSongs(list) {
+      (list || []).forEach(applyPlayUrl);
+      return list;
+  }
+
+  function hiddenNoticeText(hidden) {
+      var parts = [];
+      if (hidden.hiddenUnplayable) parts.push(hidden.hiddenUnplayable + ' ' + L('list.hiddenDead', '首无法播放'));
+      if (hidden.hiddenTrial) parts.push(hidden.hiddenTrial + ' ' + L('list.hiddenTrial', '首仅试听'));
+      if (!parts.length) return '';
+      return L('list.hiddenPrefix', '已隐藏') + ' ' + parts.join(L('list.hiddenJoin', '、')) + L('list.hiddenSuffix', '（设置里可以打开）');
+  }
+
+  function isSongPlayable(song) {
+    return !!(song && song.url && song.unplayable !== true);
+  }
+
+  function firstPlayableIndex() {
+    for (var i = 0; i < playerList.length; i++) {
+      if (isSongPlayable(playerList[i])) return i;
+    }
+    return -1;
+  }
+
+  function nextPlayableIndex(from) {
+    for (var i = from + 1; i < playerList.length; i++) {
+      if (isSongPlayable(playerList[i])) return i;
+    }
+    for (var j = 0; j < from; j++) {
+      if (isSongPlayable(playerList[j])) return j;
+    }
+    return -1;
+  }
+
+  function resetPlayButton() {
+    var btn = document.querySelector('#j-player .aplayer-button');
+    if (!btn) return;
+    if (playButtonHTML) btn.innerHTML = playButtonHTML;
+    btn.classList.remove('aplayer-pause');
+    btn.classList.add('aplayer-play');
+  }
+
+  function markSongDead(idx) {
+    if (playerList[idx]) {
+      playerList[idx].unplayable = true;
+      playerList[idx].__dead = true;
+    }
+    var li = document.querySelectorAll('#j-player .aplayer-list li')[idx];
+    if (li) li.classList.add('ms-song-dead');
+  }
+
+  // 单个音源加载失败：标记、复位按钮、跳到下一首可播的
+  function handlePlayFailure() {
+    if (!player) return;
+    var idx = typeof player.playIndex === 'number' ? player.playIndex : 0;
+    var dead = playerList[idx];
+
+    // 320k 链接有过期时间，先回退到 128k 再试一次，不要直接把整首歌判死
+    if (dead && dead.__url128 && dead.url !== dead.__url128) {
+      dead.url = dead.__url128;
+      try { if (player.audio && !player.audio.paused) player.audio.pause(); } catch (e) {}
+      try { if (player.audios) delete player.audios[idx]; } catch (e) {}
+      resetPlayButton();
+      try { player.setMusic(idx); player.play(); } catch (e) {}
+      showToast(L('alert.fallback128', '320k 链接已失效，已切回 128k 播放'));
+      return;
+    }
+
+    markSongDead(idx);
+    try { if (player.audio && !player.audio.paused) player.audio.pause(); } catch (e) {}
+    resetPlayButton();
+
+    // APlayer 出错时会把歌手位置改成 "Error happens"，这里还原成正常信息
+    var authorEl = document.querySelector('#j-player .aplayer-author');
+    if (authorEl) authorEl.innerHTML = ' - ' + ((dead && dead.author) || '');
+
+    var next = nextPlayableIndex(idx);
+    if (next > -1) {
+      showToast(L('alert.skipDead', '《{title}》无法播放，已跳过').replace('{title}', (dead && dead.title) || L('common.thisSong', '该歌曲')));
+      try {
+        player.setMusic(next);
+        player.play();
+      } catch (e) {}
+      syncGalleryActive();
+      renderGalleryGrid();
+      return;
+    }
+
+    showToast(L('alert.noPlayable', '这些结果都没有可播放的音源（可能需要会员或已下架）'));
+    renderGalleryGrid();
+  }
+
+  // 把不可播的曲目标灰，避免用户反复点
+  function syncDeadSongs() {
+    var lis = document.querySelectorAll('#j-player .aplayer-list li');
+    for (var i = 0; i < lis.length; i++) {
+      if (isSongPlayable(playerList[i])) lis[i].classList.remove('ms-song-dead');
+      else lis[i].classList.add('ms-song-dead');
+    }
+  }
+
+  // APlayer 自己的 error 事件从来没有被触发过，只能直接盯 audio 元素
+  function guardAudio() {
+    var audio = player && player.audio;
+    if (!audio || audio.__msGuarded) return;
+    audio.__msGuarded = true;
+    audio.addEventListener('error', function() {
+      // 只处理当前正在用的那个 audio，旧元素迟到的错误忽略
+      if (player && player.audio === audio) handlePlayFailure();
+    });
+  }
+
   // ================== 下载列表管理 ==================
   var downloadList = [];
   if (settings.isPersist) {
@@ -166,34 +507,84 @@ function getRandomVinyl() {
       if (settings.isPersist) configStore('mc_download_list', JSON.stringify(downloadList));
   }
 
+  function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+  }
+
+  function coverOf(item) {
+      if (!item || !item.pic) return '';
+      return getProxyDownloadUrl(item.pic, 'cover.jpg');
+  }
+
+  var dlState = { running: false, done: 0 };
+
+  function rowQuality(item) {
+      if (item.url_320 && item.__quality === '320') return '320';
+      return '128';
+  }
+
+  function setRowBar(idx, pct, isErr) {
+      var $row = $('#j-download-list-ul .ms-dl-row[data-idx="' + idx + '"]');
+      if (!$row.length) return;
+      $row.find('.ms-dl-row-bar').val(pct);
+      $row.find('.ms-dl-row-pct').text((isErr ? '!' : Math.floor(pct)) + (isErr ? '' : '%'));
+      $row.toggleClass('is-error', !!isErr).toggleClass('is-done', pct >= 100 && !isErr);
+      if (isErr) $row.find('.ms-dl-row-pct').attr('title', isErr === true ? '' : isErr);
+  }
+
+  function setOverall(done, runningPct, label) {
+      var total = downloadList.length || 1;
+      var pct = Math.round(((done + Math.max(0, Math.min(100, runningPct || 0)) / 100) / total) * 100);
+      pct = Math.max(0, Math.min(100, pct));
+      $('#j-dl-overall').val(pct);
+      $('#j-dl-overall-pct').text(pct + '%');
+      if (label !== undefined) $('#j-dl-now').text(label);
+  }
+
   function updateDownloadUI() {
       var count = downloadList.length;
       if (count > 0) $('#j-fab-badge').text(count).show(); else $('#j-fab-badge').hide();
-      
+
       var $ul = $('#j-download-list-ul');
       if (count === 0) {
-          $ul.html('<li style="color:#999;text-align:center;padding:20px 0;">暂无任务</li>');
-          $('#j-download-all-128, #j-download-all-320, #j-transcode-all').hide();
+          $ul.html('<li class="ms-dl-empty">' + L('list.empty', '暂无任务') + '</li>');
+          $('#j-download-all-128, #j-download-all-320, #j-transcode-all, #j-dl-start').hide();
+          setOverall(0, 0, L('download.idle', '空闲'));
           return;
       }
-      $('#j-download-all-128, #j-transcode-all').show();
-      
+      $('#j-download-all-128, #j-transcode-all, #j-dl-start').show();
+
       var html = '';
-      downloadList.forEach(function(item, idx) {
-          var isNetease = item.type === 'netease' && item.url_320;
-          html += '<li>' +
-                      '<div class="info"><b>' + item.title + '</b> - ' + item.author + 
-                          (isNetease ? ' <span style="color:#0e90d2;font-size:12px;">[有320k]</span>' : '') + '</div>' +
-                      '<div class="actions">' +
-                          '<a href="javascript:;" class="dl-128" data-idx="' + idx + '">128k</a>' +
-                          (isNetease ? '<a href="javascript:;" class="dl-320" data-idx="' + idx + '">320k</a>' : '') +
-                          '<a href="javascript:;" class="dl-del" data-idx="' + idx + '" style="color:#999;"><i class="am-icon-times"></i></a>' +
-                      '</div></li>';
+      downloadList.forEach(function (item, idx) {
+          var q = rowQuality(item);
+          var err = item.__err;
+          html += '<li class="ms-dl-row' + (err ? ' is-error' : '') + '" data-idx="' + idx + '">' +
+                      '<span class="ms-dl-grip" title="' + escHtml(L('download.dragHint', '拖动调整顺序')) + '" aria-hidden="true"></span>' +
+                      (coverOf(item) ? '<img class="ms-dl-thumb" src="' + escHtml(coverOf(item)) + '" alt="" loading="lazy" onerror="this.classList.add(\'is-empty\');this.removeAttribute(\'src\')">' : '<span class="ms-dl-thumb is-empty"></span>') +
+                      '<div class="ms-dl-meta">' +
+                          '<b title="' + escHtml(item.title) + '">' + escHtml(item.title) + '</b>' +
+                          '<span>' + escHtml(item.author) + '</span>' +
+                          '<div class="ms-dl-pills">' +
+                              '<button type="button" class="ms-dl-pill' + (q === '128' ? ' is-on' : '') + '" data-q="128" data-idx="' + idx + '">128k</button>' +
+                              (item.url_320 ? '<button type="button" class="ms-dl-pill' + (q === '320' ? ' is-on' : '') + '" data-q="320" data-idx="' + idx + '">320k</button>' : '') +
+                          '</div>' +
+                      '</div>' +
+                      '<div class="ms-dl-track">' +
+                          '<progress class="ms-dl-row-bar" max="100" value="' + (item.__pct || 0) + '"></progress>' +
+                          '<span class="ms-dl-row-pct">' + (err ? '!' : Math.floor(item.__pct || 0) + '%') + '</span>' +
+                      '</div>' +
+                      '<button type="button" class="ms-dl-remove" data-idx="' + idx + '" title="' + escHtml(L('download.remove', '移除')) + '">×</button>' +
+                  '</li>';
       });
       $ul.html(html);
-      
-      if (downloadList.some(function(i){ return i.type === 'netease' && i.url_320; })) $('#j-download-all-320').show();
+
+      if (downloadList.some(function (i) { return !!i.url_320; })) $('#j-download-all-320').show();
       else $('#j-download-all-320').hide();
+
+      var doneCount = downloadList.filter(function (i) { return (i.__pct || 0) >= 100; }).length;
+      setOverall(doneCount, 0, dlState.running ? $('#j-dl-now').text() : L('download.idle', '空闲'));
   }
 
   function generateFileName(item, suffix) {
@@ -244,7 +635,7 @@ function getRandomVinyl() {
                               fetchBlob(url, onProgress, retryCount + 1).then(resolve).catch(reject);
                           }, 500);
                       } else {
-                          reject(new Error('文件异常：体积过小，可能受版权限制或网络错误'));
+                          reject(new Error(L('alert.badFile', '文件异常：体积过小，可能受版权限制或网络错误')));
                       }
                   } else {
                       resolve(this.response);
@@ -253,7 +644,7 @@ function getRandomVinyl() {
                   if (retryCount < 3) {
                       setTimeout(function() { fetchBlob(url, onProgress, retryCount + 1).then(resolve).catch(reject); }, 500);
                   } else {
-                      reject(new Error('网络请求失败 (状态码: ' + this.status + ')')); 
+                      reject(new Error(L('alert.netFail', '网络请求失败') + ' (' + this.status + ')')); 
                   }
               }
           };
@@ -262,7 +653,7 @@ function getRandomVinyl() {
               if (retryCount < 3) {
                   setTimeout(function() { fetchBlob(url, onProgress, retryCount + 1).then(resolve).catch(reject); }, 500);
               } else {
-                  reject(new Error('网络错误')); 
+                  reject(new Error(L('alert.netError', '网络错误'))); 
               }
           };
           
@@ -270,7 +661,7 @@ function getRandomVinyl() {
               if (retryCount < 3) {
                   setTimeout(function() { fetchBlob(url, onProgress, retryCount + 1).then(resolve).catch(reject); }, 500);
               } else {
-                  reject(new Error('链接超时')); 
+                  reject(new Error(L('alert.timeout', '链接超时'))); 
               }
           };
           xhr.send();
@@ -283,6 +674,184 @@ function getRandomVinyl() {
       a.href = blobUrl; a.download = filename;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       window.URL.revokeObjectURL(blobUrl);
+  }
+
+  // ===== 下载时写入 ID3v2.3 元数据（标题 / 歌手 / 专辑 / 封面）=====
+  function msBytesConcat(parts) {
+      var total = 0, i;
+      for (i = 0; i < parts.length; i++) total += parts[i].length;
+      var out = new Uint8Array(total), off = 0;
+      for (i = 0; i < parts.length; i++) { out.set(parts[i], off); off += parts[i].length; }
+      return out;
+  }
+
+  function msU16(str) {
+      str = String(str == null ? '' : str);
+      var out = new Uint8Array(2 + str.length * 2);
+      out[0] = 0xFF; out[1] = 0xFE;                 // UTF-16LE BOM
+      for (var i = 0; i < str.length; i++) {
+          var c = str.charCodeAt(i);
+          out[2 + i * 2] = c & 0xFF;
+          out[3 + i * 2] = (c >> 8) & 0xFF;
+      }
+      return out;
+  }
+
+  function msFrame(id, body) {
+      var head = new Uint8Array(10);
+      for (var i = 0; i < 4; i++) head[i] = id.charCodeAt(i);
+      var n = body.length;
+      head[4] = (n >>> 24) & 0xFF; head[5] = (n >>> 16) & 0xFF;
+      head[6] = (n >>> 8) & 0xFF;  head[7] = n & 0xFF;
+      return msBytesConcat([head, body]);
+  }
+
+  function msTextFrame(id, value) {
+      if (!value) return new Uint8Array(0);
+      return msFrame(id, msBytesConcat([new Uint8Array([0x01]), msU16(value)]));
+  }
+
+  // Latin-1 编码帧（编码器名、语言码这类纯 ASCII 内容）
+  function msLatin1(str) {
+      str = String(str == null ? '' : str);
+      var out = new Uint8Array(str.length);
+      for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xFF;
+      return out;
+  }
+
+  function msTextFrameLatin(id, value) {
+      if (!value) return new Uint8Array(0);
+      return msFrame(id, msBytesConcat([new Uint8Array([0x00]), msLatin1(value)]));
+  }
+
+  // USLT / COMM：编码字节 + 3 字节语言 + 描述（UTF-16，空描述只有 0x00 0x00）+ 正文
+  function msLangFrame(id, lang, desc, text) {
+      if (!text) return new Uint8Array(0);
+      return msFrame(id, msBytesConcat([
+          new Uint8Array([0x01]),
+          msLatin1((lang || 'und').slice(0, 3)),
+          desc ? msBytesConcat([msU16(desc), new Uint8Array([0x00, 0x00])]) : new Uint8Array([0x00, 0x00]),
+          msU16(text)
+      ]));
+  }
+
+  // TXXX：编码字节 + 描述（UTF-16 带结束符）+ 值（UTF-16）
+  function msTxxxFrame(desc, value) {
+      if (!desc || value == null || value === '') return new Uint8Array(0);
+      return msFrame('TXXX', msBytesConcat([
+          new Uint8Array([0x01]),
+          msU16(desc),
+          new Uint8Array([0x00, 0x00]),
+          msU16(value)
+      ]));
+  }
+
+  function msAlbumName(song) {
+      if (!song) return '';
+      if (typeof song.album === 'string') return song.album;
+      if (song.album && song.album.name) return song.album.name;
+      return song.albumName || '';
+  }
+
+  // LRC -> 纯文本（去掉时间轴与 [ar:] 这类元信息标签）
+  function msLrcToPlain(lrc) {
+      if (!lrc) return '';
+      return String(lrc)
+          .split(/\r?\n/)
+          .map(function (line) {
+              return line.replace(/\[[^\]]*\]/g, '').trim();
+          })
+          .filter(function (line) { return line !== ''; })
+          .join('\n');
+  }
+
+  function msApicFrame(bytes, mime) {
+      if (!bytes || !bytes.length) return new Uint8Array(0);
+      var mimeBytes = [];
+      mime = mime || 'image/jpeg';
+      for (var i = 0; i < mime.length; i++) mimeBytes.push(mime.charCodeAt(i) & 0xFF);
+      var pre = new Uint8Array([0x00].concat(mimeBytes, [0x00, 0x03, 0x00]));
+      return msFrame('APIC', msBytesConcat([pre, bytes]));
+  }
+
+  function msStripId3(buffer) {
+      var v = new Uint8Array(buffer);
+      if (v.length > 10 && v[0] === 0x49 && v[1] === 0x44 && v[2] === 0x33) {
+          var size = ((v[6] & 0x7F) << 21) | ((v[7] & 0x7F) << 14) | ((v[8] & 0x7F) << 7) | (v[9] & 0x7F);
+          var end = 10 + size + ((v[5] & 0x10) ? 10 : 0);
+          if (end < v.length) return v.subarray(end);
+      }
+      return v;
+  }
+
+  function msBuildId3(song, coverBytes, coverMime, quality) {
+      var title = song.title || song.name || '';
+      var artist = song.author || '';
+      var album = msAlbumName(song);
+      var year = song.year || '';
+      var track = song.track_no || '';
+      var source = song.type || song.site || '';
+      var quality = quality || song.__quality || (song.url && song.url_320 && song.url === song.url_320 ? '320' : '128');
+      var plainLrc = msLrcToPlain(song.lrc);
+      var comment = 'Downloaded with Music-Searcher ' + (window.MC_VERSION || '') +
+          (source ? ' · source: ' + source : '') +
+          (quality ? ' · quality: ' + quality + 'k' : '');
+      var frames = [
+          msTextFrame('TIT2', title),
+          msTextFrame('TPE1', artist),
+          msTextFrame('TPE2', artist),
+          msTextFrame('TALB', album),
+          msTextFrame('TYER', year ? String(year) : ''),
+          msTextFrame('TRCK', track ? String(track) : ''),
+          msTextFrameLatin('TSSE', 'Music-Searcher'),
+          msLangFrame('USLT', 'und', '', plainLrc),
+          msLangFrame('COMM', 'und', 'Music-Searcher', comment),
+          msTxxxFrame('Music-Searcher-Source', source),
+          msTxxxFrame('Music-Searcher-SongID', song.songid || ''),
+          msTxxxFrame('Music-Searcher-Quality', quality ? quality + 'k' : ''),
+          msTxxxFrame('Music-Searcher-Page', song.link || ''),
+          msApicFrame(coverBytes, coverMime)
+      ];
+      var body = msBytesConcat(frames);
+      var n = body.length;
+      var head = new Uint8Array([
+          0x49, 0x44, 0x33, 0x03, 0x00, 0x00,
+          (n >>> 21) & 0x7F, (n >>> 14) & 0x7F, (n >>> 7) & 0x7F, n & 0x7F
+      ]);
+      return msBytesConcat([head, body]);
+  }
+
+  function msFetchCover(url) {
+      return new Promise(function (resolve) {
+          if (!url) return resolve(null);
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', getProxyDownloadUrl(url, 'cover.jpg'), true);
+          xhr.responseType = 'arraybuffer';
+          xhr.timeout = 8000;
+          xhr.onload = function () {
+              if (xhr.status !== 200 || !xhr.response || xhr.response.byteLength < 512) return resolve(null);
+              var mime = (xhr.getResponseHeader('Content-Type') || 'image/jpeg').split(';')[0];
+              resolve({ bytes: new Uint8Array(xhr.response), mime: mime });
+          };
+          xhr.onerror = xhr.ontimeout = function () { resolve(null); };
+          xhr.send();
+      });
+  }
+
+  // 只在 mp3 上动手；flac / ogg / wav 保持原样
+  // 任何一步出错都必须回退成原始 blob：写标签失败不能连累下载本身
+  function writeMetadata(blob, song, quality) {
+      if (!settings.writeMeta || !blob || !song) return Promise.resolve(blob);
+      if (/\.(flac|ogg|wav)(\?|$)/i.test(song.url || '')) return Promise.resolve(blob);
+      if (!blob.arrayBuffer) return Promise.resolve(blob);
+      var coverPromise = msFetchCover(song.pic).catch(function () { return null; });
+      return coverPromise.then(function (cover) {
+          return blob.arrayBuffer().then(function (buffer) {
+              var tag = msBuildId3(song, cover ? cover.bytes : null, cover ? cover.mime : null, quality);
+              var audio = msStripId3(buffer);
+              return new Blob([tag, audio], { type: blob.type || 'audio/mpeg' });
+          });
+      }).catch(function () { return blob; });
   }
 
   async function decodeAudioToPCM(blob) {
@@ -529,8 +1098,18 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
       });
   }
 
-  function openModal(id) { $('#j-modal-overlay').addClass('show'); $(id).addClass('show'); document.body.classList.add('ms-modal-open'); }
-  function closeModals() { $('#j-modal-overlay').removeClass('show'); $('.custom-modal').removeClass('show'); document.body.classList.remove('ms-modal-open'); }
+  function openModal(id) { $('#j-modal-overlay').removeClass('ms-closing').addClass('show'); $(id).removeClass('ms-closing').addClass('show'); document.body.classList.add('ms-modal-open'); }
+  function closeModals() {
+      var dur = window.MSModalFx ? MSModalFx.duration() : 200;
+      $('.custom-modal').each(function () {
+          if (window.MSModalFx) MSModalFx.hide(this);
+          else $(this).removeClass('show');
+      });
+      var overlay = document.getElementById('j-modal-overlay');
+      if (window.MSModalFx) MSModalFx.hide(overlay);
+      else if (overlay) overlay.classList.remove('show');
+      setTimeout(function () { document.body.classList.remove('ms-modal-open'); }, dur);
+  }
   $('#j-fab').on('click', function() { openModal('#j-download-panel'); });
   $('#j-settings-fab').on('click', function() { openModal('#j-settings-panel'); });
   $('#j-panel-close, #j-settings-close').on('click', closeModals);
@@ -550,16 +1129,65 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
   }
   $('#j-persist-toggle').on('change', function() {
       settings.isPersist = $(this).prop('checked'); configStore('mc_persist_list', settings.isPersist);
-      if (settings.isPersist) { configStore('mc_download_list', JSON.stringify(downloadList)); showToast('已开启持久化'); }
-      else { configStore('mc_download_list', '[]'); showToast('已关闭持久化'); }
+      if (settings.isPersist) { configStore('mc_download_list', JSON.stringify(downloadList)); showToast(L('alert.persistOn', '已开启持久化')); }
+      else { configStore('mc_download_list', '[]'); showToast(L('alert.persistOff', '已关闭持久化')); }
   });
   $('#j-use-320-toggle').on('change', function() { settings.use320ForTranscode = $(this).prop('checked'); configStore('mc_use_320_transcode', settings.use320ForTranscode); });
   $('#j-autoplay-toggle').on('change', function() { settings.autoplay = $(this).prop('checked'); configStore('mc_autoplay', settings.autoplay); });
   $('#j-page-size').on('input change', function() { settings.pageSize = parseInt($(this).val(), 10) || 10; configStore('mc_page_size', settings.pageSize); });
 
+  $('#j-play-320-toggle').on('change', function() {
+      settings.play320 = $(this).prop('checked');
+      configStore('mc_play_320', settings.play320);
+      if (!player) return;
+      // 立刻按新设置重排当前歌单的播放链接；正在播的那首不打断
+      var playing = typeof player.playIndex === 'number' ? player.playIndex : -1;
+      playerList.forEach(function(song, idx) {
+          if (idx === playing) return;
+          if (settings.play320 && song.url_320) song.url = song.url_320;
+          else if (song.__url128) song.url = song.__url128;
+      });
+      if (player.audios) { try { player.audios = {}; } catch (e) {} }
+  });
+  $('#j-show-unplayable-toggle').on('change', function() { settings.showUnplayable = $(this).prop('checked'); configStore('mc_show_unplayable', settings.showUnplayable); rerenderWithFilter(); });
+  $('#j-show-trial-toggle').on('change', function() { settings.showTrial = $(this).prop('checked'); configStore('mc_show_trial', settings.showTrial); rerenderWithFilter(); });
+  $('#j-show-320-hint-toggle').on('change', function() {
+      settings.show320Hint = $(this).prop('checked');
+      configStore('mc_show_320_hint', settings.show320Hint);
+      if (activeSong) sync320Label(activeSong);
+  });
+  $('#j-write-meta-toggle').on('change', function() {
+      settings.writeMeta = $(this).prop('checked');
+      configStore('mc_write_meta', settings.writeMeta);
+  });
+  $('#j-trial-threshold').on('input change', function() {
+      var value = parseInt($(this).val(), 10);
+      if (!value || value < 5) return;
+      settings.trialThreshold = value;
+      configStore('mc_trial_threshold', value);
+  });
+  $('#j-motion').on('change', function() {
+      settings.motion = $(this).val();
+      configStore('mc_motion', settings.motion);
+      document.documentElement.setAttribute('data-motion', settings.motion);
+  });
+  $('#j-language').on('change', function() {
+      settings.lang = $(this).val();
+      configStore('ms_lang', settings.lang);
+      showToast(L('alert.switchingLang', '正在切换语言...'));
+      setTimeout(function() { window.location.reload(); }, 420);
+  });
+
   $('#j-transcode-btn').on('click', function() {
       var currentData = playerList[player.playIndex];
-      if (!currentData || !currentData.url) return showToast('请先解析并播放该歌曲');
+      if (!currentData || !currentData.url) return showToast(L('alert.needSong', '请先解析并播放该歌曲'));
+      // 转码源单独判断：与“播放器用 320k 播放”解耦，避免把 320k 当成 128k 转
+      var sourceUrl = settings.use320ForTranscode && currentData.url_320
+          ? currentData.url_320
+          : (currentData.__url128 || currentData.url);
+      if (sourceUrl && sourceUrl !== currentData.url) {
+          currentData = $.extend({}, currentData, { url: sourceUrl });
+      }
       var suffix = (settings.fmt === 'opus' || settings.fmt === 'mp3') ? ((settings.br == 0) ? 'VBR' : settings.br + 'k') : settings.sr + 'Hz_' + settings.depth;
       var baseName = generateFileName(currentData, suffix);
       var $btn = $(this).prop('disabled', true);
@@ -572,44 +1200,132 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
           onTrans: function(percent, text) { $('#j-trans-bar').val(percent); $('#j-trans-text').html(text); $('#j-trans-percent').text(Math.floor(percent) + '%'); }
       }).then(function() {
           recordHistory('download', currentData, { quality: 'transcode:' + settings.fmt + '/' + suffix });
-          showToast('导出成功！');
+          showToast(L('alert.exportOk', '导出成功！'));
           setTimeout(function() { $('#j-single-progress').fadeOut(); $btn.prop('disabled', false); }, 1500);
       }).catch(function(err) {
-          showToast('失败: ' + err.message);
+          showToast(L('alert.failed', '失败') + ': ' + err.message);
           $('#j-single-progress').fadeOut(); $btn.prop('disabled', false);
       });
   });
 
   $('#j-add-to-list').on('click', function() {
       var data = playerList[player.playIndex];
-      if(!data || !data.url) return showToast('请先解析并播放该歌曲');
-      if (downloadList.some(function(i){ return i.songid === data.songid; })) return showToast('已在列表中');
-      downloadList.push({ songid: data.songid, title: data.title, author: data.author, type: data.type, url: data.url, url_320: data.url_320 || '', lrc: data.lrc, link: data.link || '', pic: data.pic || '' });
-      updateDownloadUI(); saveListToLocal(); showToast('已加入下载列表！');
+      if(!data || !data.url) return showToast(L('alert.needSong', '请先解析并播放该歌曲'));
+      if (downloadList.some(function(i){ return i.songid === data.songid; })) return showToast(L('download.inList', '已在列表中'));
+      downloadList.push({ songid: data.songid, title: data.title, author: data.author, type: data.type, url: (data.__url128 || data.url), url_320: data.url_320 || '', lrc: data.lrc, link: data.link || '', pic: data.pic || '' });
+      updateDownloadUI(); saveListToLocal(); showToast(L('download.added', '已加入下载列表！'));
   });
 
-  $(document).on('click', '.dl-del', function() {
-      downloadList.splice($(this).data('idx'), 1); updateDownloadUI(); saveListToLocal();
+  $(document).on('click', '.ms-dl-remove', function () {
+      if (dlState.running) return showToast(L('download.busy', '队列正在运行，先让它跑完'));
+      downloadList.splice(+$(this).data('idx'), 1);
+      updateDownloadUI(); saveListToLocal();
   });
 
-  $(document).on('click', '.dl-128', function() {
-      var item = downloadList[$(this).data('idx')];
-      var filename = generateFileName(item, '128');
-      $('#j-download-progress').show().text('下载中...');
-      fetchBlob(item.url, function(p, txt) { $('#j-download-progress').text('下载中 ' + Math.floor(p) + '% (' + txt + ')'); })
-      .then(function(blob) { saveBlobAsFile(blob, filename + '.mp3'); recordHistory('download', item, { quality: '128' }); $('#j-download-progress').text('完成！'); setTimeout(function(){ $('#j-download-progress').fadeOut(); }, 1500); })
-      .catch(function(err){ showToast(err.message); $('#j-download-progress').fadeOut(); });
+  $(document).on('click', '.ms-dl-pill', function () {
+      var idx = +$(this).data('idx'); var q = String($(this).data('q'));
+      if (!downloadList[idx]) return;
+      downloadList[idx].__quality = q;
+      updateDownloadUI(); saveListToLocal();
   });
 
-  $(document).on('click', '.dl-320', function() {
-      var item = downloadList[$(this).data('idx')];
-      $('#j-download-progress').show().text('获取最新 320k 链接...');
-      getFresh320Url(item).then(function(url) {
-          $('#j-download-progress').text('下载中...');
-          return fetchBlob(url, function(p, txt) { $('#j-download-progress').text('下载中 ' + Math.floor(p) + '% (' + txt + ')'); })
-          .then(function(blob) { saveBlobAsFile(blob, generateFileName(item, '320') + '.mp3'); recordHistory('download', item, { quality: '320' }); $('#j-download-progress').text('完成！'); setTimeout(function(){ $('#j-download-progress').fadeOut(); }, 1500); });
-      }).catch(function(err){ showToast(err); $('#j-download-progress').fadeOut(); });
+  function moveDownloadItem(from, to) {
+      if (from < 0 || to < 0 || from === to || !downloadList[from]) return;
+      var moved = downloadList.splice(from, 1)[0];
+      downloadList.splice(to, 0, moved);
+      updateDownloadUI(); saveListToLocal();
+  }
+
+  // 列表拖拽排序：用 Pointer 事件自己做，比 HTML5 DnD 稳（后者在部分环境里拖不动）
+  var dlDrag = null;
+  $(document).on('pointerdown', '#j-download-list-ul .ms-dl-grip', function (e) {
+      if (dlState.running) return;
+      var row = $(this).closest('.ms-dl-row')[0];
+      if (!row) return;
+      dlDrag = { row: row, idx: +row.getAttribute('data-idx'), startY: e.clientY, moved: false, target: null };
+      e.preventDefault();
   });
+  $(document).on('pointermove', function (e) {
+      if (!dlDrag) return;
+      if (!dlDrag.moved && Math.abs(e.clientY - dlDrag.startY) < 4) return;
+      dlDrag.moved = true;
+      $(dlDrag.row).addClass('is-dragging');
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#j-download-list-ul .ms-dl-row'));
+      var target = null;
+      rows.forEach(function (r) {
+          var box = r.getBoundingClientRect();
+          if (!target && e.clientY < box.top + box.height / 2) target = r;
+      });
+      if (!target) target = rows[rows.length - 1];
+      rows.forEach(function (r) { r.classList.toggle('is-over', r === target && r !== dlDrag.row); });
+      dlDrag.target = target;
+  });
+  $(document).on('pointerup pointercancel', function () {
+      if (!dlDrag) return;
+      var from = dlDrag.idx;
+      var to = dlDrag.target ? +dlDrag.target.getAttribute('data-idx') : from;
+      $('.ms-dl-row').removeClass('is-dragging is-over');
+      var moved = dlDrag.moved;
+      dlDrag = null;
+      if (moved) moveDownloadItem(from, to);
+  });
+
+  function startQueue(qualityOverride) {
+      if (dlState.running) return showToast(L('download.busy', '队列正在运行，先让它跑完'));
+      if (!downloadList.length) return;
+      dlState.running = true;
+      $('#j-dl-start, #j-download-all-128, #j-download-all-320, #j-transcode-all').prop('disabled', true);
+      downloadList.forEach(function (it) { it.__pct = 0; it.__err = ''; });
+      updateDownloadUI();
+
+      var total = downloadList.length; var i = 0;
+
+      function next() {
+          if (i >= total) {
+              dlState.running = false;
+              $('#j-dl-start, #j-download-all-128, #j-download-all-320, #j-transcode-all').prop('disabled', false);
+              setOverall(total, 0, L('download.allDone', '全部完成'));
+              showToast(L('download.allDone', '全部完成'));
+              saveListToLocal();
+              return;
+          }
+          var idx = i; var item = downloadList[idx];
+          var q = qualityOverride || rowQuality(item);
+          var label = '[' + (idx + 1) + '/' + total + '] ' + item.title;
+          setRowBar(idx, 0); setOverall(idx, 0, label);
+
+          var urlPromise = (q === '320')
+              ? getFresh320Url(item).catch(function () { item.__quality = '128'; return item.url; })
+              : Promise.resolve(item.url);
+
+          urlPromise.then(function (url) {
+              return fetchBlob(url, function (p) {
+                  item.__pct = p;
+                  setRowBar(idx, p);
+                  setOverall(idx, p, label);
+              });
+          }).then(function (blob) {
+              return writeMetadata(blob, item, q);
+          }).then(function (blob) {
+              saveBlobAsFile(blob, generateFileName(item, q) + '.mp3');
+              recordHistory('download', item, { quality: q });
+              item.__pct = 100; item.__err = '';
+              setRowBar(idx, 100);
+              i++; setOverall(i, 0, '');
+              next();
+          }).catch(function (err) {
+              item.__err = (err && err.message) || L('alert.failed', '失败');
+              setRowBar(idx, item.__pct || 0, item.__err);
+              i++; setOverall(i, 0, '');
+              next();
+          });
+      }
+      next();
+  }
+
+  $('#j-dl-start').on('click', function () { startQueue(null); });
+  $('#j-download-all-128').on('click', function () { startQueue('128'); });
+  $('#j-download-all-320').on('click', function () { startQueue('320'); });
 
   $('#j-transcode-all').on('click', function() {
       if (downloadList.length === 0) return;
@@ -639,57 +1355,21 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
       processNext();
   });
 
-  function batchDownload(type) {
-      if (downloadList.length === 0) return;
-      var total = downloadList.length; var current = 0;
-      var $progress = $('#j-download-progress');
-      var $btn128 = $('#j-download-all-128'); var $btn320 = $('#j-download-all-320');
-      $btn128.prop('disabled', true); $btn320.prop('disabled', true);
-      $progress.show().text('准备批量下载 ' + type + 'k...');
 
-      function processNext() {
-          if (current >= total) {
-              $progress.text('批量下载完成！');
-              setTimeout(function() { $progress.fadeOut(); }, 2000);
-              $btn128.prop('disabled', false); $btn320.prop('disabled', false);
-              return;
-          }
-          var item = downloadList[current];
-          var baseName = generateFileName(item, type);
-          $progress.text('[' + (current + 1) + '/' + total + '] 正在下载: ' + item.title);
-
-          var doDownload = function(url) {
-              return fetchBlob(url, function(p, txt) {
-                  $progress.text('[' + (current + 1) + '/' + total + '] ' + Math.floor(p) + '% (' + txt + ')');
-              }).then(function(blob) { saveBlobAsFile(blob, baseName + '.mp3'); recordHistory('download', item, { quality: type }); });
-          };
-
-          if (type === '320') {
-              getFresh320Url(item).then(function(url) { return doDownload(url); })
-              .then(function() { current++; processNext(); })
-              .catch(function() { current++; processNext(); });
-          } else {
-              doDownload(item.url).then(function() { current++; processNext(); });
-          }
-      }
-      processNext();
-  }
-
-  $('#j-download-all-128').on('click', function() { batchDownload('128'); });
-  $('#j-download-all-320').on('click', function() { batchDownload('320'); });
 
   var clearPending = false; var clearTimer = null;
   $('#j-clear-list').on('click', function() {
+      var clearLabel = L('download.clear', '清空列表');
       if (!clearPending) {
-          clearPending = true; showToast('再次点击确认清空列表');
-          $(this).text('确定清空？').removeClass('am-btn-default').addClass('am-btn-danger');
+          clearPending = true; showToast(L('alert.confirmClear', '再次点击确认清空列表'));
+          $(this).text(L('common.confirm', '确定') + ' ?').addClass('is-danger');
           clearTimer = setTimeout(function() {
-              clearPending = false; $('#j-clear-list').html('<i class="am-icon-trash"></i> 清空列表').removeClass('am-btn-danger').addClass('am-btn-default');
+              clearPending = false; $('#j-clear-list').text(clearLabel).removeClass('is-danger');
           }, 3000);
       } else {
           clearTimeout(clearTimer); clearPending = false; downloadList = [];
-          updateDownloadUI(); saveListToLocal(); showToast('列表已清空');
-          $(this).html('<i class="am-icon-trash"></i> 清空列表').removeClass('am-btn-danger').addClass('am-btn-default');
+          updateDownloadUI(); saveListToLocal(); showToast(L('alert.cleared', '列表已清空'));
+          $(this).text(clearLabel).removeClass('is-danger');
       }
   });
 
@@ -709,7 +1389,7 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
 
   $('#j-nav').on('click', 'li', function() {
     var holder = {
-      name: '例如: 不要说话 陈奕迅', id: '例如: 25906124', url: '例如: http://music.163.com/#/song?id=25906124',
+      name: L('placeholder.name', '例如: 不要说话 陈奕迅'), id: L('placeholder.id', '例如: 25906124'), url: L('placeholder.url', '例如: http://music.163.com/#/song?id=25906124'),
       pattern_name: '^.+$', pattern_id: '^[\\w\\/\\|]+$', pattern_url: '^https?:\\/\\/\\S+$'
     };
     var filter = $(this).data('filter');
@@ -728,7 +1408,7 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
       if ($target.length > 0) {
           $target.select();
           document.execCommand('copy');
-          showToast('已复制！');
+          showToast(L('common.copied', '已复制'));
       }
   });
 
@@ -736,7 +1416,11 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
     onValid: function onValid(v) { $(v.field).closest('.am-form-group').find('.am-alert').hide(); },
     onInValid: function onInValid(v) {
       var $field = $(v.field); var $group = $field.closest('.am-form-group');
-      var msgs = { name: '将 名称 和 作者 一起输入可提高匹配度', id: '输入错误，请查看下面的帮助', url: '输入错误，请查看下面的帮助' };
+      var msgs = {
+        name: L('alert.validName', '将 名称 和 作者 一起输入可提高匹配度'),
+        id: L('alert.validInput', '输入错误，请查看下面的帮助'),
+        url: L('alert.validInput', '输入错误，请查看下面的帮助')
+      };
       var $alert = $group.find('.am-alert'); var msg = msgs[$field.data('filter')] || this.getValidationMessage(v);
       if (!$alert.length) $alert = $('<div class="am-alert am-alert-danger am-animation-shake"></div>').hide().appendTo($group);
       $alert.html(msg).show();
@@ -749,7 +1433,7 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
         if (settings.recordQuery && window.TMSearchHistory && window.TMSearchHistory.recordSearchQuery) {
           try { window.TMSearchHistory.recordSearchQuery(input, filter, type, page); } catch (e) {}
         }
-        var $more = $('<div class="aplayer-more">载入更多</div>'); var isload = false;
+        var $more = $('<button type="button" class="aplayer-more">载入更多</button>'); var isload = false;
         
         var ajax = function ajax(input, filter, type, page) {
           $.ajax({
@@ -763,17 +1447,23 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
                 case 'url': pushState(title, getUrl('?url=' + encodeURIComponent(input))); break;
               }
               if (page === 1) { $('#j-input').attr('disabled', true); $('#j-submit').button('loading'); }
-              else { $more.text('请稍后...'); }
+              else { $more.text(L('list.loading', '请稍后...')); }
             },
-            success: function success(result) {
+            success: function success(result, status, xhr) {
+              var musicMode = '';
+              try { musicMode = xhr && xhr.getResponseHeader ? (xhr.getResponseHeader('X-Music-Mode') || '') : ''; } catch (e) { musicMode = ''; }
+              if (page === 1) {
+                $('#j-netease-notice').toggle(type === 'netease' && musicMode === 'netease-legacy');
+              }
               if (result.code === 200 && result.data) {
                 result.data.map(function(v) {
-                  if (!v.title) v.title = '暂无'; if (!v.author) v.author = '暂无';
+                  if (!v.title) v.title = L('common.none', '暂无'); if (!v.author) v.author = L('common.none', '暂无');
                   if (!v.pic || v.pic === nopic || v.pic.indexOf('nopic') > -1) {
                       v.pic = getRandomVinyl();
                   }
- if (!v.lrc) v.lrc = '[00:00.00] 暂无歌词';
-                  if (!/\[00:(\d{2})\./.test(v.lrc)) v.lrc = '[00:00.00] 无效歌词';
+ // APlayer 的歌词解析器只认 [mm:ss.xx] / [mm:ss.xxx]，解析不到任何一行会在构造时抛异常，
+                // 导致播放器初始化失败（按钮卡住、不自动播放）。这里提前兜底成合法占位歌词。
+                if (!v.lrc || !/\[\d{2}:\d{2}\.\d{2,3}\]/.test(v.lrc)) v.lrc = '[00:00.00] 暂无歌词';
                 });
 
                 try {
@@ -783,19 +1473,26 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
                 } catch (e) {}
 
                 var setValue = function setValue(data) {
-                  var $srcRow = $('#j-src').closest('.am-g'); var $wrapper320 = $('#j-src320-wrapper');
-                  if ($srcRow.length > 0) $srcRow.prepend($wrapper320);
+                  normalizeSong(data);
+                  activeSong = data;
+
+                  var songid = String(data.songid == null ? '' : data.songid);
+                  var isNeteaseSong = data.type === 'netease' && /^\d+$/.test(songid);
+                  // 网易云 128k 有两条来源：传统 outer/url 跳转链，以及 CDN 直链（m701 之类）
+                  var legacyUrl = data.url_legacy || (isNeteaseSong ? 'https://music.163.com/song/media/outer/url?id=' + songid + '.mp3' : '');
+                  var newUrl = data.url_cdn || (isNeteaseSong ? '' : (data.__url128 || data.url || ''));
+                  var url320 = data.url_320 || '';
 
                   $('#j-link').val(data.link); $('#j-link-btn').attr('href', data.link);
-                  $('#j-src').val(data.url); $('#j-src320').val(data.url_320 || '');
+                  $('#j-src').val(newUrl);
+                  $('#j-src320').val(url320);
+                  $('#j-src-legacy').val(legacyUrl);
+                  $('#j-src-new-label').text(isNeteaseSong ? L('track.link128New', '128k 新版直链（CDN）') : L('track.link128', '128k 直链'));
+                  sync320Label(data);
+                  $('#j-src320-wrapper').toggle(!!url320);
+                  $('#j-src-legacy-wrapper').toggle(!!legacyUrl);
+                  $('#j-src-wrapper').toggle(!!newUrl || !isNeteaseSong);
                   fitSourceFields();
-                  var $wrapper128 = $('#j-src').closest('.am-u-lg-6, .am-u-lg-12');
-
-                  if (data.type === 'netease' && /^https?:/i.test(String(data.url_320 || '')) ) {
-                    $wrapper320.show().removeClass('am-u-lg-12').addClass('am-u-lg-6'); $wrapper128.removeClass('am-u-lg-12').addClass('am-u-lg-6');
-                  } else {
-                    $wrapper320.hide(); $wrapper128.removeClass('am-u-lg-6').addClass('am-u-lg-12');
-                  }
 
                   $('#j-lrc').val(data.lrc); $('#j-lrc-btn').attr('href', 'data:application/octet-stream;base64,' + btoa(unescape(encodeURIComponent(data.lrc))));
                   $('#j-lrc-btn-icon').attr('class', 'am-icon-download');
@@ -803,31 +1500,42 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
 
                   var dlName128 = generateFileName(data, '128'); var dlName320 = generateFileName(data, '320');
 
-                  $('#j-src-btn').off('click').on('click', function(e) {
-                      e.preventDefault(); if(!data.url) return showToast('暂无 128k 链接');
-                      $('#j-progress-128').val(0).show();
-                      fetchBlob(data.url, function(percent) {
-                          $('#j-progress-128').val(percent);
-                      }).then(function(blob) {
-                          saveBlobAsFile(blob, dlName128 + '.mp3');
-                          recordHistory('download', data, { quality: '128' });
-                          setTimeout(function() { $('#j-progress-128').fadeOut(); }, 1000);
-                      }).catch(function() { $('#j-progress-128').fadeOut(); });
-                  });
+                  var bindDownload = function (btnSel, barSel, getUrl, quality) {
+                      $(btnSel).off('click').on('click', function (e) {
+                          e.preventDefault();
+                          var link = getUrl();
+                          if (!link) return showToast(L('alert.no128', '暂无 128k 链接'));
+                          $(barSel).val(0).show();
+                          fetchBlob(link, function (percent) { $(barSel).val(percent); })
+                              .then(function (blob) {
+                                  return writeMetadata(blob, data, quality);
+                              })
+                              .then(function (blob) {
+                                  saveBlobAsFile(blob, generateFileName(data, quality) + '.mp3');
+                                  recordHistory('download', data, { quality: quality });
+                                  setTimeout(function () { $(barSel).fadeOut(); }, 1000);
+                              })
+                              .catch(function () { $(barSel).fadeOut(); });
+                      });
+                  };
 
-                  if ($('#j-src320-btn').length) {
-                      $('#j-src320-btn').off('click').on('click', function(e) {
-                          e.preventDefault(); if(!data.url_320) return showToast('暂无 320k 链接');
-                          $('#j-progress-320').val(0).show();
-                          fetchBlob(data.url_320, function(percent) {
-                              $('#j-progress-320').val(percent);
-                          }).then(function(blob) {
+                  bindDownload('#j-src-btn', '#j-progress-128', function () { return newUrl; }, '128');
+                  bindDownload('#j-src-legacy-btn', '#j-progress-legacy', function () { return legacyUrl; }, '128');
+                  $('#j-src320-btn').off('click').on('click', function (e) {
+                      e.preventDefault();
+                      if (!url320) return showToast(L('alert.no320', '暂无 320k 链接'));
+                      $('#j-progress-320').val(0).show();
+                      fetchBlob(url320, function (percent) { $('#j-progress-320').val(percent); })
+                          .then(function (blob) {
+                              return writeMetadata(blob, data, '320');
+                          })
+                          .then(function (blob) {
                               saveBlobAsFile(blob, dlName320 + '.mp3');
                               recordHistory('download', data, { quality: '320' });
-                              setTimeout(function() { $('#j-progress-320').fadeOut(); }, 1000);
-                          }).catch(function() { $('#j-progress-320').fadeOut(); });
-                      });
-                  }
+                              setTimeout(function () { $('#j-progress-320').fadeOut(); }, 1000);
+                          })
+                          .catch(function () { $('#j-progress-320').fadeOut(); });
+                  });
                   $('#j-lrc-btn').attr('download', data.title + '-' + data.author + '.lrc');
                 };
 
@@ -836,62 +1544,122 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
                     try { player.destroy(); } catch (e) {}
                     player = null;
                   }
-                  playerList = result.data; setValue(playerList[0]);
+
+                  var filtered = filterSongs(result.data);
+                  if (!filtered.songs.length && result.data.length) {
+                    // 全被过滤掉了，至少留一首，免得用户对着空面板发愣
+                    filtered.songs = [result.data[0]];
+                  }
+                  prepareSongs(filtered.songs);
+
+                  playerList = filtered.songs;
                   $('#ms-empty-state').addClass('ms-hidden');
                   $('.ms-hero').addClass('ms-hidden');
-                  $('#j-validator').slideUp(); $('#j-main').slideDown();
+                  stageShowResults();
+                  var hiddenTip = hiddenNoticeText(filtered);
+                  if (hiddenTip) showToast(hiddenTip);
 
-                  player = new APlayer({
-                    element: $('#j-player')[0], autoplay: settings.autoplay, narrow: false, showlrc: settings.showLrc ? 1 : 0, mutex: false, mode: 'circulation', preload: 'metadata', volume: settings.volume, theme: (window.MS_ACCENT || '#6f8cff'), music: result.data
-                  });
+                  try {
+                    player = new APlayer({
+                      element: $('#j-player')[0], autoplay: false, narrow: false, showlrc: settings.showLrc ? 1 : 0, mutex: false, mode: 'circulation', preload: 'metadata', volume: settings.volume, theme: (window.MS_ACCENT || '#6f8cff'), music: filtered.songs
+                    });
+                  } catch (err) {
+                    player = null;
+                  }
+                  if (!player) {
+                    // 极端情况下别让整个结果页跟着挂掉
+                    showToast(L('alert.playerInitFailed', '播放器初始化失败，仅展示歌曲信息'));
+                    setValue(playerList[0]);
+                    renderGalleryGrid();
+                    return;
+                  }
 
-                  // 【修复问题二】：强行拦截 APlayer 的 error 事件，消除误报
-                  player.on('error', function() {
-                      console.log('APlayer 内部报错，已强制忽略并尝试继续播放');
-                      // 重新触发播放，掩盖错误界面
-                      if (player.audio && player.audio.paused) {
-                          player.play();
+                  // 记住“播放”图标，出错时用于复位按钮
+                  var $playBtn = $('#j-player .aplayer-button');
+                  playButtonHTML = $playBtn.length ? $playBtn.html() : '';
+
+                  // 每次切歌都会新建 audio 元素，包一层确保错误监听不掉
+                  var rawSetMusic = player.setMusic.bind(player);
+                  player.setMusic = function(index) { rawSetMusic(index); guardAudio(); };
+                  guardAudio();
+
+                  // 事件只在新建播放器时挂一次；旧代码在“载入更多”时重复挂，导致多次抢播
+                  player.on('play', function() {
+                    var data = playerList[player.playIndex];
+                    if (!data) return;
+                    try {
+                      if (settings.recordPlay && window.TMSearchHistory) {
+                        window.TMSearchHistory.recordPlay(data, { query: input, filter: filter, page: page });
                       }
+                    } catch (e) {}
+                    if (data.pic) {
+                      var img = new Image(); img.src = data.pic; img.onerror = function() {
+                          var randomCover = getRandomVinyl();
+                          $('.aplayer-pic').css('background-image', 'url(' + randomCover + ')');
+                      };
+                    }
+                    document.title = L('title.playing', '正在播放: {title} - {author}').replace('{title}', data.title).replace('{author}', data.author);
+                    setValue(data);
+                    syncGalleryActive();
                   });
+                  player.on('ended', function() { document.title = siteTitle; });
 
-                  $('#j-player').append($more);
+                  // 首曲不可播就自动从第一首可播的开始
+                  var startIndex = firstPlayableIndex();
+                  if (startIndex > 0) {
+                    try { player.setMusic(startIndex); } catch (e) {}
+                    syncGalleryActive();
+                  }
+                  setValue(startIndex > -1 ? playerList[startIndex] : playerList[0]);
+
+                  if (document.documentElement.getAttribute('data-skin') === 'gallery') {
+                    $('#j-show').append($more);
+                  } else {
+                    $('#j-player').append($more);
+                  }
+                  renderGalleryGrid();
+                  syncDeadSongs();
+
+                  if (settings.autoplay) {
+                    if (startIndex > -1) {
+                      setTimeout(function() { try { player.play(); } catch (e) {} }, 80);
+                    } else {
+                      showToast(L('alert.noPlayable', '这些结果都没有可播放的音源（可能需要会员或已下架）'));
+                    }
+                  }
+
                   $more.on('click', function() { if (isload) return; page++; ajax(input, filter, type, page); });
                 } else {
-                  player.addMusic(result.data); playerList = playerList.concat(result.data);
+                  var moreFiltered = filterSongs(result.data);
+                  if (moreFiltered.songs.length) {
+                    prepareSongs(moreFiltered.songs);
+                    player.addMusic(moreFiltered.songs); playerList = playerList.concat(moreFiltered.songs);
+                  }
+                  renderGalleryGrid();
+                  syncDeadSongs();
+                  var moreTip = hiddenNoticeText(moreFiltered);
+                  if (moreTip) showToast(moreTip);
                 }
 
-                player.on('play', function() {
-                  var data = playerList[player.playIndex]; if(!data.url) return;
-                  try {
-                    if (settings.recordPlay && window.TMSearchHistory) {
-                      window.TMSearchHistory.recordPlay(data, { query: input, filter: filter, page: page });
-                    }
-                  } catch (e) {}
-                  var img = new Image(); img.src = data.pic; img.onerror = function() { 
-                      var randomCover = getRandomVinyl();
-                      $('.aplayer-pic').css('background-image', 'url(' + randomCover + ')'); 
-                  };
-                  document.title = '正在播放: ' + data.title + ' - ' + data.author; setValue(data);
-                });
-                player.on('ended', function() { document.title = siteTitle; });
-
-                if (result.data.length < settings.pageSize) $more.hide(); else $more.text('载入更多').show();
+                if (result.data.length < settings.pageSize) $more.hide(); else $more.text(L('list.more', '载入更多')).show();
               } else {
-                if (page === 1) { $('#j-input').closest('.am-form-group').find('.am-alert').html(result.error || '(°ー°〃) 服务器好像罢工了').show(); }
-                else { $more.text('没有了'); setTimeout(function() { $more.slideUp(); }, 1000); }
+                if (page === 1) { $('#j-input').closest('.am-form-group').find('.am-alert').html(result.error || L('alert.serverDown', '(°ー°〃) 服务器好像罢工了')).show(); }
+                else { $more.text(L('list.noMore', '没有了')); setTimeout(function() { if (motionLevel() === 'none') $more.hide(); else $more.slideUp(); }, 1000); }
               }
             },
             error: function error(e, t) {
               if (page === 1) {
-                var err = '(°ー°〃) 出了点小问题，请重试'; if (t === 'timeout') err = '(°ー°〃) 请求超时了，请稍后重试';
+                var err = L('alert.requestFail', '(°ー°〃) 出了点小问题，请重试'); if (t === 'timeout') err = L('alert.requestTimeout', '(°ー°〃) 请求超时了，请稍后重试');
                 $('#j-input').closest('.am-form-group').find('.am-alert').html(err).show();
-              } else { $more.text('(°ー°〃) 加载失败了，点击重试'); }
+              } else { $more.text(L('list.retry', '(°ー°〃) 加载失败了，点击重试')); }
             },
             complete: function complete() {
               isload = false; if (page === 1) { $('#j-input').attr('disabled', false); $('#j-submit').button('reset').removeAttr('disabled');}
             }
           });
         };
+        // “显示不可播 / 显示试听”切换后重跑第 1 页，直接复用当前搜索条件
+        rerunLastSearch = function() { isload = false; ajax(input, filter, type, 1); };
         ajax(input, filter, type, page);
       }
     }
@@ -905,7 +1673,8 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
       player = null;
     }
     playerList = [];
-    $('#j-validator').slideDown(); $('#j-main').slideUp(); $('#j-main input').val('');
+    $('#ms-gallery-grid').empty();
+    stageShowSearch(); $('#j-main input').val('');
     $('.ms-hero').removeClass('ms-hidden');
     $('#ms-empty-state').removeClass('ms-hidden');
     document.title = siteTitle; pushState(siteTitle, getUrl());

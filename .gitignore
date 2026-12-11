@@ -1,0 +1,17 @@
+# 用户数据：账号库、个人配置/历史、歌词缓存，一律不进仓库
+store/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 运行期日志与临时文件
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.idea/
+.vscode/
+*.swp

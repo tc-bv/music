@@ -189,3 +189,44 @@ a {
 .aplayer.aplayer-withlist .aplayer-list-hide {
   padding: 0;
 }
+
+/* ===== 经典界面同步新版动效等级 ===== */
+#j-validator.ms-stage-out, #j-main.ms-stage-out { opacity: 0; transform: translateY(-8px); transition: opacity .18s ease, transform .18s ease; }
+#j-validator.ms-stage-in, #j-main.ms-stage-in { animation: msClassicStageIn .42s cubic-bezier(.22, .86, .24, 1) both; }
+@keyframes msClassicStageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-motion="lite"] #j-validator.ms-stage-in, [data-motion="lite"] #j-main.ms-stage-in { animation-duration: .24s; }
+[data-motion="lite"] #j-validator.ms-stage-out, [data-motion="lite"] #j-main.ms-stage-out { transition-duration: .1s; }
+[data-motion="none"] #j-validator.ms-stage-in, [data-motion="none"] #j-main.ms-stage-in { animation: none !important; }
+[data-motion="none"] #j-validator.ms-stage-out, [data-motion="none"] #j-main.ms-stage-out { transition: none !important; }
+[data-motion="none"] .custom-modal, [data-motion="none"] .am-popup { transition: none !important; }
+/* lite：纯淡入，不位移 */
+[data-motion="lite"] #j-validator.ms-stage-in,
+[data-motion="lite"] #j-main.ms-stage-in { animation: msClassicFade .22s ease both !important; }
+[data-motion="lite"] #j-validator.ms-stage-out,
+[data-motion="lite"] #j-main.ms-stage-out { transform: none !important; }
+@keyframes msClassicFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* more：大位移 + 缩放 + 模糊，明显强于全量 */
+[data-motion="more"] #j-validator.ms-stage-in,
+[data-motion="more"] #j-main.ms-stage-in { animation: msClassicStageInMore .72s cubic-bezier(.16, .9, .19, 1) both !important; }
+[data-motion="more"] #j-validator.ms-stage-out,
+[data-motion="more"] #j-main.ms-stage-out { transform: translateY(-20px) scale(.98); transition-duration: .26s !important; }
+@keyframes msClassicStageInMore {
+  from { opacity: 0; transform: translateY(34px) scale(.955); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* 弹窗进场：全量轻位移，更多档位移 + 缩放 + 模糊 */
+[data-motion="full"] .custom-modal.show > * { animation: msClassicModal .34s cubic-bezier(.22, .86, .24, 1) both; }
+@keyframes msClassicModal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-motion="more"] .custom-modal.show > * { animation: msClassicModalMore .5s cubic-bezier(.16, .9, .19, 1) both; }
+@keyframes msClassicModalMore {
+  from { opacity: 0; transform: translateY(26px) scale(.96); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}

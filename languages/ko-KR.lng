@@ -1,0 +1,261 @@
+# Music Searcher — 한국어
+meta.name = 한국어
+meta.html_lang = ko
+
+app.tagline = 모든 사이트 검색 · 한곳에서 미리 듣기
+app.title = 멀티 소스 음악 검색
+app.eyebrow = SEARCH / STREAM / KEEP
+
+nav.library = 라이브러리
+nav.history = 기록
+nav.downloads = 다운로드
+nav.appearance = 테마
+nav.settings = 다운로드 및 변환 설정
+nav.classic = 클래식 화면
+nav.disclaimer = 면책 안내
+nav.logout = 로그아웃
+
+theme.dark = 어둡게
+theme.light = 밝게
+
+hero.title = 듣고 싶은 곡을, <span>한 번에 찾으세요.</span>
+hero.desc = NetEase, QQ Music, Kugou, Kuwo, Migu, Ximalaya……<br>곡명이나 곡 ID만 입력하면 됩니다.
+hero.sources = 개 사이트
+hero.skins = 개 테마
+hero.searches = 회 검색
+
+search.mode = 검색 방식
+search.hint = 곡명 / ID / 페이지 주소 지원
+search.name = 곡명
+search.id = 곡 ID
+search.url = 페이지 주소
+search.placeholder = 예: 밤편지 아이유
+search.submit = 검색
+search.loading = 검색 중...
+search.shortcut = 검색 · 뒤로
+
+empty.title = 아직 검색하지 않았습니다
+empty.desc = 위에 곡명을 입력하거나 “곡 ID / 페이지 주소”로 전환하세요.
+
+results.now = 미리 듣기
+results.newSearch = 새 검색
+track.transcode = 변환 후 저장
+track.addList = 다운로드 목록에 추가
+track.sourceLinks = 직접 링크 (128k / 320k)
+track.link320 = 320k 링크
+track.link320Same = 320k 링크 (128k와 동일한 파일을 가리킴)
+track.link128 = 128k 링크
+track.link128Classic = 128k 기존 링크 (music.163.com)
+track.link128New = 128k 신규 링크 (CDN)
+track.download = 다운로드
+track.details = 곡 정보 / 가사 / 페이지 주소
+track.pageUrl = 페이지 주소
+track.songId = 곡 ID
+track.lyric = 가사
+track.open = 열기
+track.copy = 복사
+footer.note = 데이터는 각 음악 사이트에서 제공되며, 이 사이트는 검색과 미리 듣기만 제공합니다.
+
+settings.title = 계정 및 환경 설정
+settings.account = 현재 계정
+settings.avatar = 프로필 사진 업로드
+settings.avatarHint = svg / ico / png / jpg / webp / gif, 최대 2 MB
+settings.nameFormat = 파일 이름 형식
+settings.searchPlay = 검색 및 재생
+settings.defaultType = 기본 사이트
+settings.volume = 음량
+settings.lyrics = 가사 표시
+settings.play320 = 320k 음원이 있으면 320k로 재생
+settings.show320Hint = 320k 동일 파일 안내 표시
+settings.autoplay = 자동 재생
+settings.showUnplayable = 재생 불가 곡 표시
+settings.showTrial = 미리 듣기 곡 표시
+settings.trialThreshold = 미리 듣기 기준(초)
+settings.pageSize = 페이지당
+settings.pageSizeUnit = 곡
+settings.interface = 화면
+settings.language = 언어
+settings.motion = 화면 효과
+settings.motionFull = 전체
+settings.motionLite = 약하게
+settings.motionNone = 없음
+settings.transcode = 변환 출력
+settings.record = 이 사용자 DB에 기록
+settings.recordQuery = 검색어 기록
+settings.recordSearch = 검색 결과 기록
+settings.recordPlay = 재생 기록
+settings.recordDownload = 다운로드 기록
+settings.persist = 다운로드 목록 유지
+settings.use320 = 변환 원본으로 320k 우선
+settings.lyricCache = 공유 가사 캐시
+settings.lyricCacheHint = 가사는 store/lyric/에 내용 해시로 중복 없이 저장되며, 참조가 0이면 삭제됩니다.
+settings.cleanLyrics = 사용하지 않는 가사 정리
+settings.dangerTitle = 계정 삭제
+settings.dangerHint = 계정, 프로필 사진, 설정, 모든 기록을 영구 삭제합니다. 되돌릴 수 없습니다.
+
+history.title = 검색 · 재생 · 다운로드 기록
+history.query = 검색어
+history.search = 검색
+history.play = 재생
+history.download = 다운로드
+history.all = 전체
+history.searchPlaceholder = 기록에서 곡명 / 가수 / 검색어 찾기
+history.clearKind = 이 분류 비우기
+history.clearAll = 모두 비우기
+history.more = 더 불러오기
+history.newest = 최신순
+
+appearance.title = 테마 선택
+appearance.hint = 테마는 appearance/ 에 있습니다. 폴더를 추가하면 확장됩니다.
+appearance.auto = 시스템 설정
+appearance.light = 밝게
+appearance.dark = 어둡게
+
+download.title = 다운로드 대기열
+download.all128 = 전체 128k로 받기
+download.all320 = 전체 320k로 받기
+download.transcodeAll = 전체 변환
+download.clear = 목록 비우기
+download.preparing = 준비 중...
+
+common.cancel = 취소
+common.confirm = 확인
+common.close = 닫기
+
+disclaimer.title = 면책 안내
+disclaimer.text1 = 음원 파일은 각 사이트 API에서 가져오며, 이 사이트는 파일을 수정하지 않습니다.
+disclaimer.text2 = 저작권은 각 사이트에 있습니다. 이 사이트는 데이터 조회만 제공하며 음원 저장이나 판매를 하지 않습니다.
+
+login.kicker = 나만의 라이브러리
+login.title = 당신의 검색은, <br><span>오직 당신의 것.</span>
+login.desc = 계정마다 별도의 설정과 기록 DB가 있습니다. 로그인해야 메인 화면으로 들어가며 검색, 미리 듣기, 다운로드, 테마는 계정 간에 섞이지 않습니다.
+login.cookieNote = 로그인 상태는 로그아웃할 때까지 이 브라우저에 유지됩니다
+login.cardTitle = 로그인 / 계정 만들기
+login.cardSub = 처음 사용하면 DB가 자동 생성됩니다. 기존 계정은 비밀번호만 입력하세요.
+login.username = 사용자 이름
+login.usernamePlaceholder = 한글 / 영문 / 숫자, 1~32자
+login.password = 비밀번호
+login.passwordPlaceholder = 6자 이상
+login.submit = 라이브러리 입장
+login.users = 기존 계정
+login.note = 로그인 상태는 쿠키에, 이름 · 프로필 사진 · 설정 · 기록은 서버에 저장됩니다.<br>로그아웃은 로그인 상태만 지우며 계정 데이터는 남습니다.
+login.classic = ← 클래식 화면으로
+# ---- 사이트 이름 ----
+site.netease = NetEase
+site.qq = QQ Music
+site.kugou = Kugou
+site.kuwo = Kuwo
+site.baidu = Qianqian
+site.1ting = 1ting
+site.migu = Migu
+site.lizhi = Lizhi FM
+site.qingting = Qingting FM
+site.ximalaya = Ximalaya
+site.5singyc = 5sing 오리지널
+site.5singfc = 5sing 커버
+site.kg = 全民K歌
+
+# ---- 공통 ----
+theme.auto = 시스템 설정
+common.copied = 복사했습니다
+common.none = 없음
+common.unknownSong = 알 수 없는 곡
+common.thisSong = 이 곡
+cover.art = 검색 결과 커버
+settings.languageAuto = 시스템 설정
+settings.motionMore = 더 많이
+
+# ---- 목록 ----
+list.empty = 작업이 없습니다
+list.more = 더 불러오기
+list.loading = 잠시만 기다려 주세요...
+list.noMore = 더 없습니다
+list.retry = 불러오기 실패, 클릭하여 재시도
+list.hiddenPrefix = 숨김
+list.hiddenDead = 곡 재생 불가
+list.hiddenTrial = 곡 미리 듣기만
+list.hiddenJoin = , 
+list.hiddenSuffix =  (설정에서 표시할 수 있습니다)
+
+download.added = 다운로드 목록에 추가했습니다
+download.inList = 이미 목록에 있습니다
+download.has320 = 320k 있음
+download.k128 = 128k
+download.k320 = 320k
+
+# ---- 알림 ----
+alert.needSong = 먼저 곡을 재생하세요
+alert.noPlayable = 재생 가능한 음원이 없습니다 (멤버십 또는 서비스 종료)
+alert.skipDead = "{title}" 재생 불가, 건너뜁니다
+alert.fallback128 = 320k 링크가 만료되어 128k로 되돌렸습니다
+alert.playerInitFailed = 플레이어 초기화 실패, 곡 정보만 표시합니다
+alert.no128 = 128k 링크 없음
+alert.no320 = 320k 링크 없음
+alert.exportOk = 내보냈습니다
+alert.failed = 실패
+alert.persistOn = 다운로드 목록 보관을 켰습니다
+alert.persistOff = 다운로드 목록 보관을 껐습니다
+alert.confirmClear = 한 번 더 클릭하면 목록이 비워집니다
+alert.cleared = 목록을 비웠습니다
+alert.switchingLang = 언어를 전환하는 중...
+alert.badFile = 파일 이상: 용량이 너무 작습니다 (권리 제한 또는 네트워크 오류)
+alert.netFail = 요청 실패
+alert.netError = 네트워크 오류
+alert.timeout = 링크 시간 초과
+alert.serverDown = 서버가 응답하지 않는 것 같습니다
+alert.requestFail = 문제가 발생했습니다. 다시 시도하세요
+alert.requestTimeout = 시간 초과, 잠시 후 다시 시도하세요
+alert.validName = 곡명과 가수를 함께 입력하면 정확도가 올라갑니다
+alert.validInput = 입력이 올바르지 않습니다. 아래 도움말을 확인하세요
+
+placeholder.name = 예: 밤편지 아이유
+placeholder.id = 예: 25906124
+placeholder.url = 예: http://music.163.com/#/song?id=25906124
+
+title.playing = 재생 중: {title} - {author}
+# ---- 杂项（本轮补全） ----
+track.titlePlaceholder = 곡 제목
+track.artistPlaceholder = 가수
+track.pullText = 음원을 가져오는 중...
+track.transText = 처리 중...
+help.title = 지원 사이트와 URL 예시
+help.more = 더 보기
+help.kgNote = 곡 ID 또는 페이지 URL을 사용하세요.
+netease.legacyTitle = NetEase 대체 모드
+netease.legacyBody = 로컬 확장 API가 없어 공개 API로 검색합니다: 128k만 가능하며 <strong>320k는 지원하지 않습니다</strong>. 일부 유료/권리 곡은 미리 듣기가 안 될 수 있습니다.
+transcode.sampleRate = 샘플레이트
+transcode.bitrate = 비트레이트 (0=VBR)
+transcode.mono = 모노
+transcode.stereo = 스테레오
+history.subtitle = 검색 · 재생 · 다운로드 기록
+classic.musicName = 곡명
+classic.musicId = 음악 ID
+classic.musicUrl = 음악 URL
+classic.searching = 관련 음악 검색 중...
+classic.back = 가져오기 완료 √ 계속 검색
+classic.showInfo = 곡 정보 보기 (ID / 가사 / 곡명 / 아티스트)
+classic.helpTip = <b>빨간색</b>은 <strong>음악 ID</strong>, <u>밑줄</u>은 <strong>음악 URL</strong>입니다
+classic.helpPipe = Qingting FM ID는 <code>| (파이프)</code>로 연결해야 합니다. 예: <code>158696|5266259</code>
+classic.helpTitle = 도움말 및 유의사항
+classic.varsBody = <b>사용 가능한 변수:</b><br>\n{title} - 곡명<br>\n{author} - 아티스트<br>\n{songid} - 곡 ID<br>\n{quality} - 음질 (변환 시 형식+매개변수)<br>\n{random} - 난수
+classic.notesBody = <b>유의사항:</b><br>\n1. 설정 변경은 즉시 적용됩니다.<br>\n2. 다운로드가 저장되지 않으면 브라우저의 다중 파일 다운로드 차단을 확인하세요.<br>\n3. 변환에는 WebCodecs 지원 브라우저가 필요합니다.
+classic.guest = 게스트 모드
+classic.guestNote = 기록이 저장되지 않으며 목록과 설정을 사용할 수 없습니다
+classic.login = 로그인 / 계정 만들기
+classic.currentUser = 로그인 계정: 
+classic.toNew = 새 인터페이스 (로그아웃 가능)
+classic.settings = 전체 설정
+classic.kgNote = ID 또는 URL 분석만 지원하며 이름 검색은 지원하지 않습니다
+placeholder.vars = 변수: {title}, {author}, {songid}, {quality}, {random}
+settings.theme = 테마
+
+# ---- 下载队列 v2.3.0 ----
+download.idle = 대기 중
+download.dragHint = 왼쪽 손잡이를 끌어 순서를 바꿉니다
+download.start = 다운로드 시작
+download.allDone = 모두 완료
+download.busy = 대기열이 실행 중입니다
+download.remove = 제거
+alert.copied = 복사됨
+alert.noLink = 링크가 없습니다
+settings.writeMeta=다운로드 시 곡 메타데이터 쓰기(제목 / 아티스트 / 앨범 / 연도 / 가사 / 커버)

@@ -1,0 +1,263 @@
+# Music Searcher — 简体中文（基准语言，缺 key 时全部回退到这里）
+meta.name = 简体中文
+meta.html_lang = zh-CN
+
+app.tagline = 搜遍全网 · 一处试听
+app.title = 全网音乐检索台
+app.eyebrow = SEARCH / STREAM / KEEP
+
+nav.library = 资料库
+nav.history = 历史记录
+nav.downloads = 下载队列
+nav.appearance = 外观
+nav.settings = 下载与转码设置
+nav.classic = 经典界面
+nav.disclaimer = 免责声明
+nav.logout = 退出
+
+theme.dark = 暗色
+theme.light = 亮色
+
+hero.title = 把想听的，<span>一次找到。</span>
+hero.desc = 网易云、QQ 音乐、酷狗、酷我、咪咕、喜马拉雅……<br>输入歌名或歌曲 ID，剩下的交给这里。
+hero.sources = 个来源
+hero.skins = 套外观
+hero.searches = 次检索
+
+search.mode = 搜索方式
+search.hint = 支持名称 / ID / 页面地址
+search.name = 名称
+search.id = 歌曲 ID
+search.url = 页面地址
+search.placeholder = 例如：不要说话 陈奕迅
+search.submit = 搜索
+search.loading = 正在搜索...
+search.shortcut = 搜索 · 返回
+
+empty.title = 还没有开始检索
+empty.desc = 在上方输入歌名，或者切换“歌曲 ID / 页面地址”。
+
+results.now = 正在试听
+results.newSearch = 新搜索
+track.transcode = 转码并下载
+track.addList = 加入下载列表
+track.sourceLinks = 音源直链（128k / 320k）
+track.link320 = 320k 直链
+track.link320Same = 320k 直链（与 128k 指向同一文件）
+track.link128 = 128k 直链
+track.link128Classic = 128k 传统直链（music.163.com）
+track.link128New = 128k 新版直链（CDN）
+track.download = 下载
+track.details = 歌曲信息 / 歌词 / 页面地址
+track.pageUrl = 页面地址
+track.songId = 歌曲 ID
+track.lyric = 歌词
+track.open = 打开
+track.copy = 复制
+footer.note = 数据来自各音乐平台，本站只做检索与试听。
+
+settings.title = 账号与偏好设置
+settings.account = 当前账号
+settings.avatar = 上传头像
+settings.avatarHint = svg / ico / png / jpg / webp / gif，最大 2 MB
+settings.nameFormat = 自定义命名格式
+settings.searchPlay = 搜索与播放
+settings.defaultType = 默认来源
+settings.volume = 音量
+settings.lyrics = 播放器显示歌词
+settings.play320 = 有 320k 音源时用 320k 播放
+settings.show320Hint = 显示 320k 同源提示
+settings.autoplay = 自动播放
+settings.showUnplayable = 显示无法播放的歌曲
+settings.showTrial = 显示试听片段歌曲
+settings.trialThreshold = 试听阈值（秒）
+settings.pageSize = 每页
+settings.pageSizeUnit = 首
+settings.interface = 界面
+settings.language = 语言
+settings.motion = 界面动效
+settings.motionFull = 全量
+settings.motionLite = 轻量
+settings.motionNone = 无
+settings.transcode = 转码输出
+settings.record = 记录到当前用户数据库
+settings.recordQuery = 记录搜索关键词
+settings.recordSearch = 记录搜索结果歌曲
+settings.recordPlay = 记录播放历史
+settings.recordDownload = 记录下载历史
+settings.persist = 持久化下载列表
+settings.use320 = 优先用 320k 作为转码源
+settings.lyricCache = 共享歌词缓存
+settings.lyricCacheHint = 歌词正文保存在 store/lyric/，按内容 hash 去重；引用计数为 0 时清理文件和条目。
+settings.cleanLyrics = 清理死歌词
+settings.dangerTitle = 注销用户
+settings.dangerHint = 永久删除账号、头像、配置和全部历史，不可恢复。
+
+history.title = 搜索 · 播放 · 下载历史
+history.query = 关键词
+history.search = 搜索
+history.play = 播放
+history.download = 下载
+history.all = 全部
+history.searchPlaceholder = 在历史库中搜索歌名 / 歌手 / 关键词
+history.clearKind = 清空当前分类
+history.clearAll = 清空全部
+history.more = 加载更多
+history.newest = 按时间倒序
+
+appearance.title = 选择一套外观
+appearance.hint = 外观配置位于 appearance/，新增一套即可扩展。
+appearance.auto = 跟随系统
+appearance.light = 亮色
+appearance.dark = 暗色
+
+download.title = 下载队列
+download.all128 = 下载列表全部 128k
+download.all320 = 下载列表全部 320k
+download.transcodeAll = 批量转码列表
+download.clear = 清空列表
+download.preparing = 准备中...
+
+common.cancel = 取消
+common.confirm = 确定
+common.close = 关闭
+
+disclaimer.title = 免责声明
+disclaimer.text1 = 本站音频文件来自各网站接口，本站不会修改任何音频文件。
+disclaimer.text2 = 音频版权来自各网站，本站只提供数据查询服务，不提供任何音频存储和贩卖服务。
+
+login.kicker = 私享音乐库
+login.title = 你的检索，<br><span>只属于你。</span>
+login.desc = 每个账号拥有独立的配置与历史数据库。登录后才会进入主界面，搜索、试听、下载和外观选择都不会跨账号混在一起。
+login.cookieNote = 登录状态保存在此浏览器，直到主动退出
+login.cardTitle = 登录 / 创建账号
+login.cardSub = 首次使用会自动创建独立数据库；已有账号直接输入原密码。
+login.username = 用户名
+login.usernamePlaceholder = 中文 / 字母 / 数字，1-32 位
+login.password = 密码
+login.passwordPlaceholder = 至少 6 位
+login.submit = 进入音乐库
+login.users = 已有账号
+login.note = 登录状态保存在本机 Cookie，用户名、头像、配置和历史保存在服务器。<br>退出登录只清除登录状态，不会删除账号数据。
+login.classic = ← 返回经典界面
+# ---- 站点名（默认来源下拉与来源 chips） ----
+site.netease = 网易
+site.qq = QQ
+site.kugou = 酷狗
+site.kuwo = 酷我
+site.baidu = 千千
+site.1ting = 一听
+site.migu = 咪咕
+site.lizhi = 荔枝
+site.qingting = 蜻蜓
+site.ximalaya = 喜马拉雅
+site.5singyc = 5sing原创
+site.5singfc = 5sing翻唱
+site.kg = 全民K歌
+
+# ---- 通用 ----
+theme.auto = 跟随系统
+common.copied = 已复制
+common.none = 暂无
+common.unknownSong = 未知歌曲
+common.thisSong = 该歌曲
+cover.art = 搜索结果封面墙
+
+# ---- 列表 / 队列 ----
+list.empty = 暂无任务
+list.more = 载入更多
+list.loading = 请稍后...
+list.noMore = 没有了
+list.retry = 加载失败了，点击重试
+list.hiddenPrefix = 已隐藏
+list.hiddenDead = 首无法播放
+list.hiddenTrial = 首仅试听
+list.hiddenJoin = 、
+list.hiddenSuffix = （设置里可以打开）
+
+download.added = 已加入下载列表
+download.inList = 已在列表中
+download.has320 = 有320k
+download.k128 = 128k
+download.k320 = 320k
+
+# ---- 提示 ----
+alert.needSong = 请先解析并播放该歌曲
+alert.noPlayable = 这些结果都没有可播放的音源（可能需要会员或已下架）
+alert.skipDead = 《{title}》无法播放，已跳过
+alert.fallback128 = 320k 链接已失效，已切回 128k 播放
+alert.playerInitFailed = 播放器初始化失败，仅展示歌曲信息
+alert.no128 = 暂无 128k 链接
+alert.no320 = 暂无 320k 链接
+alert.exportOk = 导出成功！
+alert.failed = 失败
+alert.persistOn = 已开启持久化
+alert.persistOff = 已关闭持久化
+alert.confirmClear = 再次点击确认清空列表
+alert.cleared = 列表已清空
+alert.switchingLang = 正在切换语言...
+alert.badFile = 文件异常：体积过小，可能受版权限制或网络错误
+alert.netFail = 网络请求失败
+alert.netError = 网络错误
+alert.timeout = 链接超时
+alert.serverDown = (〃°ー°〃) 服务器好像罢工了
+alert.requestFail = 出了点小问题，请重试
+alert.requestTimeout = 请求超时了，请稍后重试
+alert.validName = 将 名称 和 作者 一起输入可提高匹配度
+alert.validInput = 输入错误，请查看下面的帮助
+
+# ---- 输入框示例 ----
+placeholder.name = 例如: 不要说话 陈奕迅
+placeholder.id = 例如: 25906124
+placeholder.url = 例如: http://music.163.com/#/song?id=25906124
+
+title.playing = 正在播放: {title} - {author}
+# ---- 新增键位（设置里的“更多”档与语言下拉） ----
+settings.languageAuto = 跟随系统
+settings.motionMore = 更多
+# ---- 杂项（本轮补全） ----
+track.titlePlaceholder = 歌曲名称
+track.artistPlaceholder = 歌手
+track.pullText = 正在拉取源文件...
+track.transText = 正在处理...
+help.title = 支持站点与地址示例
+help.more = 查看更多
+help.kgNote = 请使用歌曲 ID 或页面地址。
+netease.legacyTitle = 网易云回退模式
+netease.legacyBody = 未检测到本地增强接口（<code>@neteasecloudmusicapienhanced</code>），已改用网易云公开接口检索：只能获取 128k 音源，<strong>暂不提供 320k</strong>，部分付费/版权歌曲可能无法试听。
+transcode.sampleRate = 采样率
+transcode.bitrate = 码率 (0=VBR)
+transcode.mono = 单声道
+transcode.stereo = 立体声
+history.subtitle = 搜索 · 播放 · 下载历史
+classic.musicName = 音乐名称
+classic.musicId = 音乐 ID
+classic.musicUrl = 音乐地址
+classic.searching = 正在搜索相关音乐...
+classic.back = 成功 Get √ 返回继续
+classic.showInfo = 显示歌曲信息 (ID / 歌词 / 名称 / 作者)
+classic.helpTip = <b>标红</b> 为 <strong>音乐 ID</strong>，<u>下划线</u> 表示 <strong>音乐地址</strong>
+classic.helpPipe = 蜻蜓 FM 的音乐 ID 需要使用 <code>| (管道符)</code> 组合，例如 <code>158696|5266259</code>
+classic.helpTitle = 帮助与说明
+classic.varsBody = <b>支持变量：</b><br>\n{title} - 歌名<br>\n{author} - 歌手<br>\n{songid} - 歌曲ID<br>\n{quality} - 音质 (转码时为格式+参数)<br>\n{random} - 随机数
+classic.notesBody = <b>注意事项：</b><br>\n1. 修改设置后自动生效。<br>\n2. 如果下载没有自动保存，请检查浏览器是否拦截了“多个文件下载”的弹窗。<br>\n3. 转码需浏览器支持 WebCodecs。
+classic.guest = 游客模式
+classic.guestNote = 不记录任何历史，列表和设置不可用
+classic.login = 登录 / 创建账号
+classic.currentUser = 当前账号：
+classic.toNew = 新版界面（可退出登录）
+classic.settings = 全局设置
+classic.kgNote = 只支持根据 ID 或地址解析，不支持搜索名称
+placeholder.vars = 可用变量: {title}, {author}, {songid}, {quality}, {random}
+settings.theme = 主题
+
+# ---- 下载队列 v2.3.0 ----
+download.idle = 空闲
+download.dragHint = 拖动左侧把手可调整下载顺序
+download.start = 开始下载
+download.allDone = 全部完成
+download.busy = 队列正在运行，先让它跑完
+download.remove = 移除
+alert.copied = 已复制
+alert.noLink = 暂无链接
+settings.writeMeta=下载时写入歌曲元数据（标题 / 歌手 / 专辑 / 年份 / 歌词 / 封面）

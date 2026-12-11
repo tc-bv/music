@@ -29,6 +29,38 @@ $headers = [
 ];
 
 $isImage = (strpos($filename, 'cover') !== false || preg_match('/\.(jpg|jpeg|png|gif)/i', $url));
+
+// ========= 探测模式：只回 JSON，用来判断 320k 链接此刻是否还能播 =========
+// 网易云的 320k 直链带时效签名（m801 之外还有 br/size 校验），
+// 播放前先问一次，能播才把 320k 交给 APlayer，避免播放器拿到死链直接哑火。
+if (isset($_GET['probe'])) {
+    $headers[] = 'Range: bytes=0-1';
+    $chProbe = curl_init($url);
+    curl_setopt_array($chProbe, [
+        CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT        => 6,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_RANGE          => '0-1',
+    ]);
+    $body = curl_exec($chProbe);
+    $code = (int)curl_getinfo($chProbe, CURLINFO_HTTP_CODE);
+    $type = (string)curl_getinfo($chProbe, CURLINFO_CONTENT_TYPE);
+    $len  = (int)curl_getinfo($chProbe, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+    curl_close($chProbe);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode([
+        'ok'   => ($code === 200 || $code === 206) && $body !== false && $body !== '',
+        'code' => $code,
+        'type' => $type,
+        'size' => $len,
+    ]);
+    exit;
+}
+
 if ($isImage) {
     header('Content-Type: image/jpeg');
     $ch = curl_init($url);

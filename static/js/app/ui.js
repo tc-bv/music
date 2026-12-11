@@ -22,6 +22,12 @@
 
   function $(id) { return document.getElementById(id); }
 
+  // 语言包由服务端注入（languages/*.lng → window.MSLang）
+  function L(key, fallback) {
+    var dict = window.MSLang || {};
+    return dict[key] || fallback || key;
+  }
+
   function cfgGet(key, fallback) {
     if (Object.prototype.hasOwnProperty.call(bootConfig, key)) return bootConfig[key];
     return fallback;
@@ -82,6 +88,24 @@
     return cfgGet(key, fallback);
   }
 
+  // 统一退场动画：按动效档位决定时长，避免“关闭瞬间消失”
+  var MS_FX_DURATION = { none: 0, lite: 120, full: 240, more: 380 };
+
+  function msFxDuration() {
+    var level = document.documentElement.getAttribute('data-motion') || 'full';
+    return MS_FX_DURATION[level] == null ? 240 : MS_FX_DURATION[level];
+  }
+
+  function hideWithFx(el) {
+    if (!el || !el.classList.contains('show') || el.classList.contains('ms-closing')) return;
+    var dur = msFxDuration();
+    if (!dur) { el.classList.remove('show'); return; }
+    el.classList.add('ms-closing');
+    setTimeout(function () { el.classList.remove('show', 'ms-closing'); }, dur);
+  }
+
+  window.MSModalFx = { hide: hideWithFx, duration: msFxDuration };
+
   function safeSet(key, value) {
     configSet(key, value);
   }
@@ -96,13 +120,16 @@
 
   function closeConfirm() {
     var modal = $('ms-confirm-modal');
-    if (modal) modal.classList.remove('show');
+    if (modal) hideWithFx(modal);
     confirmCallback = null;
-    if (!document.querySelector('.custom-modal.show')) {
-      var overlay = $('j-modal-overlay');
-      if (overlay) overlay.classList.remove('show');
-      document.body.classList.remove('ms-modal-open');
-    }
+    setTimeout(closeOverlayIfIdle, msFxDuration());
+  }
+
+  function closeOverlayIfIdle() {
+    if (document.querySelector('.custom-modal.show:not(.ms-closing)')) return;
+    var overlay = $('j-modal-overlay');
+    if (overlay) hideWithFx(overlay);
+    document.body.classList.remove('ms-modal-open');
   }
 
   window.MSDialog = {
@@ -117,12 +144,13 @@
         if (typeof onConfirm === 'function') onConfirm();
         return;
       }
-      if (title) title.textContent = options.title || '确认操作';
+      if (title) title.textContent = options.title || L('common.confirm', '确认操作');
       if (body) body.textContent = message || '';
-      if (ok) ok.textContent = options.confirmText || '确定';
+      if (ok) ok.textContent = options.confirmText || L('common.confirm', '确定');
       confirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      modal.classList.remove('ms-closing');
       modal.classList.add('show');
-      if (overlay) overlay.classList.add('show');
+      if (overlay) { overlay.classList.remove('ms-closing'); overlay.classList.add('show'); }
       document.body.classList.add('ms-modal-open');
       setTimeout(function () {
         var cancel = $('ms-confirm-cancel');
@@ -309,11 +337,17 @@
     state.mode = (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'auto';
     var actual = actualMode(state.mode);
     document.documentElement.setAttribute('data-theme', actual);
-    if (remember !== false) safeSet(MODE_KEY, state.mode);
+    if (remember !== false) {
+      safeSet(MODE_KEY, state.mode);
+      // 同时写回服务器配置：登录态在 Cookie，配置在 store/<用户名>/user-data.db
+      if (window.MSConfig) window.MSConfig.set('ms_theme', state.mode);
+    }
 
     var label = $('ms-theme-label');
     var icon = $('ms-theme-icon');
-    var labelText = state.mode === 'auto' ? '跟随系统' : (actual === 'dark' ? '暗色' : '亮色');
+    var labelText = state.mode === 'auto'
+      ? L('theme.auto', '跟随系统')
+      : (actual === 'dark' ? L('theme.dark', '暗色') : L('theme.light', '亮色'));
     if (label) label.textContent = labelText;
     if (icon) icon.textContent = actual === 'dark' ? '☾' : '☀';
 
@@ -322,6 +356,9 @@
     });
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', actual === 'dark' ? '#090b12' : '#eef2f8');
+
+    var sel = $('j-theme');
+    if (sel && sel.value !== state.mode) sel.value = state.mode;
   }
 
   function applySkin(id, remember) {
@@ -380,7 +417,8 @@
       { id: 'candy', name: '糖果', tagline: '右侧栏 · 超大圆角糖果色', preview: 'appearance/previews/candy.svg' },
       { id: 'steel', name: '钢青', tagline: '顶部控制条 · 直角冷灰蓝', preview: 'appearance/previews/steel.svg' },
       { id: 'forest', name: '森林', tagline: '宽侧栏 · 深绿米色衬线', preview: 'appearance/previews/forest.svg' },
-      { id: 'lavender', name: '薰衣草', tagline: '右栏 · 雾紫与浅粉', preview: 'appearance/previews/lavender.svg' }
+      { id: 'lavender', name: '薰衣草', tagline: '右栏 · 雾紫与浅粉', preview: 'appearance/previews/lavender.svg' },
+      { id: 'gallery', name: '画廊', tagline: '暗色壁纸站 · 搜索结果封面墙', preview: 'appearance/previews/gallery.svg' }
     ];
   }
 
@@ -426,23 +464,23 @@
   function openAppearance() {
     var modal = $('ms-appearance-modal');
     var overlay = $('j-modal-overlay');
-    if (modal) modal.classList.add('show');
-    if (overlay) overlay.classList.add('show');
+    if (modal) { modal.classList.remove('ms-closing'); modal.classList.add('show'); }
+    if (overlay) { overlay.classList.remove('ms-closing'); overlay.classList.add('show'); }
     document.body.classList.add('ms-modal-open');
   }
 
   function closeAppearance() {
     var modal = $('ms-appearance-modal');
-    if (modal) modal.classList.remove('show');
-    if (!document.querySelector('.custom-modal.show')) {
-      var overlay = $('j-modal-overlay');
-      if (overlay) overlay.classList.remove('show');
-    }
-    if (!document.querySelector('.custom-modal.show')) document.body.classList.remove('ms-modal-open');
+    if (modal) hideWithFx(modal);
+    setTimeout(closeOverlayIfIdle, msFxDuration());
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    state.mode = safeGet(MODE_KEY, 'auto');
+    // 主题属于账号配置，优先读服务器配置（换浏览器也一致），没有才退回本地记录
+    var serverMode = cfgGet('ms_theme', '');
+    state.mode = (serverMode === 'light' || serverMode === 'dark' || serverMode === 'auto')
+      ? serverMode
+      : safeGet(MODE_KEY, 'auto');
     state.skin = safeGet(SKIN_KEY, DEFAULT_SKIN);
     applyMode(state.mode, false);
     applySkin(state.skin, false);
@@ -508,6 +546,14 @@
         applyMode(el.getAttribute('data-theme-mode'), true);
       });
     });
+
+    var themeSelect = $('j-theme');
+    if (themeSelect) {
+      themeSelect.value = state.mode || 'auto';
+      themeSelect.addEventListener('change', function () {
+        applyMode(themeSelect.value, true);
+      });
+    }
 
     var open1 = $('ms-appearance-open');
     var open2 = $('ms-appearance-open-top');

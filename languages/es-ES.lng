@@ -1,0 +1,255 @@
+# Music Searcher — Español
+meta.name = Español
+meta.html_lang = es
+
+app.tagline = Todas las fuentes, un solo lugar para escuchar
+app.title = Búsqueda de música multi-fuente
+app.eyebrow = SEARCH / STREAM / KEEP
+
+nav.library = BIBLIOTECA
+nav.history = Historial
+nav.downloads = Descargas
+nav.appearance = Apariencia
+nav.settings = Descarga y conversión
+nav.classic = Interfaz clásica
+nav.disclaimer = Aviso legal
+nav.logout = Salir
+
+theme.auto = Seguir sistema
+theme.dark = Oscuro
+theme.light = Claro
+
+hero.title = Encuentra todo lo que quieres oír, <span>en una sola búsqueda.</span>
+hero.desc = NetEase, QQ Music, Kugou, Kuwo, Migu, Ximalaya…<br>Escribe un título o un ID y deja el resto aquí.
+hero.sources = fuentes
+hero.skins = temas
+hero.searches = búsquedas
+
+search.mode = MODO DE BÚSQUEDA
+search.hint = Admite título / ID / URL de página
+search.name = Título
+search.id = ID de canción
+search.url = URL de página
+search.placeholder = p. ej. Dancing Queen ABBA
+search.submit = Buscar
+search.loading = Buscando...
+search.shortcut = Buscar · Volver
+
+empty.title = Todavía no has buscado nada
+empty.desc = Escribe un título arriba o cambia a “ID de canción / URL de página”.
+
+results.now = Reproduciendo
+results.newSearch = Nueva búsqueda
+track.transcode = Convertir y descargar
+track.addList = Añadir a descargas
+track.sourceLinks = Enlaces directos (128k / 320k)
+track.link320 = Enlace 320k
+track.link320Same = enlace 320k (apunta al mismo archivo que el 128k)
+track.link128 = Enlace 128k
+track.link128Classic = enlace 128k clásico (music.163.com)
+track.link128New = enlace 128k nuevo (CDN)
+track.download = Descargar
+track.details = Información / letra / URL
+track.pageUrl = URL de página
+track.songId = ID de canción
+track.lyric = Letra
+track.open = Abrir
+track.copy = Copiar
+footer.note = Los datos provienen de las plataformas; este sitio solo busca y previsualiza.
+cover.art = Portadas de resultados
+
+settings.title = Cuenta y preferencias
+settings.account = Cuenta actual
+settings.avatar = Subir avatar
+settings.avatarHint = svg / ico / png / jpg / webp / gif, máx. 2 MB
+settings.nameFormat = Formato de nombre de archivo
+settings.searchPlay = Búsqueda y reproducción
+settings.defaultType = Fuente predeterminada
+settings.volume = Volumen
+settings.lyrics = Mostrar letra en el reproductor
+settings.play320 = Reproducir 320k cuando esté disponible
+settings.show320Hint = Mostrar aviso mismo archivo que 128k
+settings.autoplay = Reproducción automática
+settings.showUnplayable = Mostrar canciones no reproducibles
+settings.showTrial = Mostrar canciones de prueba
+settings.trialThreshold = Umbral de prueba (s)
+settings.pageSize = Por página
+settings.pageSizeUnit = canciones
+settings.interface = Interfaz
+settings.language = Idioma
+settings.languageAuto = Seguir sistema
+settings.motion = Efectos de movimiento
+settings.motionMore = Más
+settings.motionFull = Completo
+settings.motionLite = Ligero
+settings.motionNone = Ninguno
+settings.transcode = Salida de conversión
+settings.record = Guardar en la base de este usuario
+settings.recordQuery = Guardar términos de búsqueda
+settings.recordSearch = Guardar resultados
+settings.recordPlay = Guardar historial de reproducción
+settings.recordDownload = Guardar historial de descargas
+settings.persist = Mantener lista de descargas
+settings.use320 = Preferir 320k como origen de conversión
+settings.lyricCache = Caché de letras compartida
+settings.lyricCacheHint = Las letras se guardan en store/lyric/ deduplicadas por hash; las que no tienen referencias se eliminan.
+settings.cleanLyrics = Limpiar letras sin uso
+settings.dangerTitle = Eliminar cuenta
+settings.dangerHint = Borra permanentemente la cuenta, el avatar, los ajustes y todo el historial. No se puede deshacer.
+
+history.title = Historial de búsqueda, reproducción y descargas
+history.query = Términos
+history.search = Búsqueda
+history.play = Reproducción
+history.download = Descarga
+history.all = Todo
+history.searchPlaceholder = Buscar títulos / artistas / términos en el historial
+history.clearKind = Vaciar esta categoría
+history.clearAll = Vaciar todo
+history.more = Cargar más
+history.newest = Más reciente primero
+
+appearance.title = Elige un tema
+appearance.hint = Los temas están en appearance/; añade una carpeta para ampliar.
+appearance.auto = Seguir sistema
+appearance.light = Claro
+appearance.dark = Oscuro
+
+download.title = Cola de descargas
+download.all128 = Descargar todo en 128k
+download.all320 = Descargar todo en 320k
+download.transcodeAll = Convertir todo
+download.clear = Vaciar lista
+download.preparing = Preparando...
+download.added = Añadido a la lista de descargas
+download.inList = Ya está en la lista
+download.has320 = 320k disponible
+download.k128 = 128k
+download.k320 = 320k
+
+common.cancel = Cancelar
+common.confirm = Aceptar
+common.close = Cerrar
+common.copied = Copiado
+common.none = N/D
+common.unknownSong = Pista desconocida
+common.thisSong = esta pista
+
+list.empty = Sin tareas por ahora
+list.more = Cargar más
+list.loading = Un momento...
+list.noMore = No hay más resultados
+list.retry = Error al cargar, pulsa para reintentar
+list.hiddenPrefix = Ocultas
+list.hiddenDead = no reproducibles
+list.hiddenTrial = solo prueba
+list.hiddenJoin = , 
+list.hiddenSuffix =  (puedes mostrarlas en ajustes)
+
+disclaimer.title = Aviso legal
+disclaimer.text1 = Los archivos de audio provienen de las APIs de terceros; aquí no se modifica nada.
+disclaimer.text2 = Los derechos pertenecen a los sitios originales. Este sitio solo consulta datos y no almacena ni vende audio.
+
+site.netease = NetEase
+site.qq = QQ Music
+site.kugou = Kugou
+site.kuwo = Kuwo
+site.baidu = Qianqian
+site.1ting = 1ting
+site.migu = Migu
+site.lizhi = Lizhi FM
+site.qingting = Qingting FM
+site.ximalaya = Ximalaya
+site.5singyc = 5sing Original
+site.5singfc = 5sing Cover
+site.kg = Quanmin K歌
+
+placeholder.name = p. ej. Dancing Queen ABBA
+placeholder.id = p. ej. 25906124
+placeholder.url = p. ej. http://music.163.com/#/song?id=25906124
+title.playing = Reproduciendo: {title} - {author}
+
+login.kicker = BIBLIOTECA PRIVADA
+login.title = Tu búsqueda, <br><span>solo tuya.</span>
+login.desc = Cada cuenta tiene su propio historial y ajustes. Solo tras iniciar sesión entras a la pantalla principal; búsquedas, previsualizaciones, descargas y temas nunca se mezclan.
+login.cookieNote = La sesión se guarda en este navegador hasta que cierres sesión
+login.cardTitle = Iniciar sesión / Crear cuenta
+login.cardSub = Se crea una base de datos nueva en el primer uso; si ya tienes cuenta, escribe tu contraseña.
+login.username = Usuario
+login.usernamePlaceholder = letras / números / CJK, 1-32 caracteres
+login.password = Contraseña
+login.passwordPlaceholder = al menos 6 caracteres
+login.submit = Entrar a la biblioteca
+login.users = Cuentas existentes
+login.note = La sesión se guarda en una cookie local; el nombre, el avatar, los ajustes y el historial viven en el servidor.<br>Cerrar sesión solo borra la sesión, los datos de la cuenta permanecen.
+login.classic = ← Volver a la interfaz clásica
+# ---- Avisos ----
+alert.needSong = Reproduce una pista primero
+alert.noPlayable = Ningún resultado tiene fuente reproducible (membresía o retirada)
+alert.skipDead = No se puede reproducir "{title}", se omite
+alert.fallback128 = El enlace 320k caducó, vuelto a 128k
+alert.playerInitFailed = El reproductor no arrancó; solo se muestra la información
+alert.no128 = Sin enlace 128k
+alert.no320 = Sin enlace 320k
+alert.exportOk = Exportado
+alert.failed = Falló
+alert.persistOn = Lista de descargas persistente activada
+alert.persistOff = Lista de descargas persistente desactivada
+alert.confirmClear = Pulsa otra vez para vaciar la lista
+alert.cleared = Lista vaciada
+alert.switchingLang = Cambiando de idioma...
+alert.badFile = Archivo inválido: demasiado pequeño, quizá por derechos o red
+alert.netFail = La solicitud falló
+alert.netError = Error de red
+alert.timeout = El enlace expiró
+alert.serverDown = El servidor parece estar tomando un descanso
+alert.requestFail = Algo salió mal, inténtalo de nuevo
+alert.requestTimeout = Tiempo de espera agotado, inténtalo más tarde
+alert.validName = Añade el artista junto al título para mejores resultados
+alert.validInput = Entrada no válida, revisa la ayuda de abajo
+# ---- Extras ----
+track.titlePlaceholder = Título
+track.artistPlaceholder = Artista
+track.pullText = Obteniendo el archivo fuente...
+track.transText = Procesando...
+help.title = Sitios compatibles y ejemplos de URL
+help.more = Ver más
+help.kgNote = Usa el ID de la canción o la URL de la página.
+netease.legacyTitle = Modo alternativo de NetEase
+netease.legacyBody = No se detectó la API local mejorada, así que se usa la API pública de NetEase: solo fuentes 128k, <strong>sin 320k por ahora</strong>, y algunas pistas de pago o con restricción regional quizá no se puedan previsualizar.
+transcode.sampleRate = Frecuencia de muestreo
+transcode.bitrate = Bitrate (0 = VBR)
+transcode.mono = Mono
+transcode.stereo = Estéreo
+history.subtitle = Búsqueda · Reproducción · Descargas
+classic.musicName = Nombre
+classic.musicId = ID de música
+classic.musicUrl = URL de música
+classic.searching = Buscando música...
+classic.back = Listo, pulsa para buscar otra vez
+classic.showInfo = Ver datos de la pista (ID / letra / nombre / artista)
+classic.helpTip = Lo <b>rojo</b> son <strong>ID de música</strong>; lo <u>subrayado</u> son <strong>URL de música</strong>
+classic.helpPipe = Los ID de Qingting FM necesitan el separador <code>| (tubería)</code>, p. ej. <code>158696|5266259</code>
+classic.helpTitle = Ayuda y notas
+classic.varsBody = <b>Variables:</b><br>\n{title} - título<br>\n{author} - artista<br>\n{songid} - ID de pista<br>\n{quality} - calidad (formato + parámetros al transcodificar)<br>\n{random} - número aleatorio
+classic.notesBody = <b>Notas:</b><br>\n1. Los ajustes se aplican al instante.<br>\n2. Si las descargas no se guardan, revisa si el navegador bloqueó descargas múltiples.<br>\n3. La transcodificación requiere WebCodecs.
+classic.guest = Modo invitado
+classic.guestNote = No se guarda historial; listas y ajustes no disponibles
+classic.login = Iniciar sesión / Crear cuenta
+classic.currentUser = Sesión: 
+classic.toNew = Nueva interfaz (permite cerrar sesión)
+classic.settings = Ajustes globales
+classic.kgNote = Solo admite ID o URL, no búsqueda por nombre
+placeholder.vars = Variables: {title}, {author}, {songid}, {quality}, {random}
+settings.theme = Tema
+
+# ---- 下载队列 v2.3.0 ----
+download.idle = Inactivo
+download.dragHint = Arrastra el asa para reordenar
+download.start = Iniciar descarga
+download.allDone = Todo listo
+download.busy = La cola sigue en marcha
+download.remove = Quitar
+alert.copied = Copiado
+alert.noLink = Sin enlace
+settings.writeMeta=Escribir metadatos de la canción al descargar (título / artista / álbum / año / letra / portada)

@@ -4,6 +4,7 @@
  * - /store/、/core/、/template/ 属于服务端数据或内部模板，浏览器一律 403；
  * - router.php、start-php.cmd/.ps1 以及根目录隐藏文件不允许直接访问；
  * - /static/ 只放行真实存在的静态资源文件，禁止目录访问和非资源扩展名；
+ * - /languages/ 只放行真实存在的 .lng 语言包；
  * - 静态资源仅允许页面子资源方式加载；浏览器地址栏直接打开/下载 static 文件返回 403。
  */
 $path = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH);
@@ -21,6 +22,18 @@ if ($deny) {
     header('Content-Type: text/plain; charset=utf-8');
     echo 'Forbidden';
     exit;
+}
+
+if (preg_match('#^/languages(?:/|$)#i', $path)) {
+    // 语言包是纯文本静态资源，只放行真实存在的 <code>.lng，其他一律 404
+    if (!preg_match('#^/languages/[A-Za-z0-9_-]+\.lng$#', $path)
+        || !is_file(__DIR__ . str_replace('/', DIRECTORY_SEPARATOR, $path))) {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Not Found';
+        exit;
+    }
+    return false;
 }
 
 if (preg_match('#^/static(?:/|$)#i', $path)) {

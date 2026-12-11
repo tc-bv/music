@@ -118,7 +118,11 @@ $limit = isset($_POST['limit']) ? (int)$_POST['limit'] : 10;
         case 'kg':
             return \site\qmkg::search($query, $page);
         case 'netease':
-            return \site\netease::search($query, $page, $limit);
+            $cached = mc_search_cache_read($query, $page, $limit);
+            if ($cached !== null) return $cached;
+            $result = \site\netease::search($query, $page, $limit);
+            mc_search_cache_write($query, $page, $limit, $result);
+            return $result;
         default:
             return false;
     }
@@ -279,4 +283,32 @@ function random($length, $numeric = 0) {
 		$hash .= $seed[mt_rand(0, $max)];
 	}
 	return $hash;
+}
+// ===== 网易云搜索结果短缓存（5 分钟）=====
+// 同一关键词翻页/返回时不再重复打接口；只缓存净结果，不缓存任何用户信息。
+function mc_search_cache_dir() {
+    $dir = dirname(__DIR__) . '/store/cache/search';
+    if (!is_dir($dir)) @mkdir($dir, 0777, true);
+    return $dir;
+}
+
+function mc_search_cache_path($query, $page, $limit) {
+    $key = sha1('netease|' . $limit . '|' . (int)$page . '|' . $query);
+    return mc_search_cache_dir() . '/' . $key . '.json';
+}
+
+function mc_search_cache_read($query, $page, $limit) {
+    $file = mc_search_cache_path($query, $page, $limit);
+    if (!is_file($file)) return null;
+    if (time() - filemtime($file) > 300) { @unlink($file); return null; }
+    $raw = @file_get_contents($file);
+    if ($raw === false || $raw === '') return null;
+    $data = json_decode($raw, true);
+    return is_array($data) ? $data : null;
+}
+
+function mc_search_cache_write($query, $page, $limit, $result) {
+    if (!is_array($result) || empty($result)) return;
+    $file = mc_search_cache_path($query, $page, $limit);
+    @file_put_contents($file, json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
 }

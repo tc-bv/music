@@ -161,6 +161,14 @@
       "css": "appearance/config/lavender/appearance.css",
       "tagline": "右栏 · 雾紫与浅粉",
       "preview": "appearance/previews/lavender.svg"
+    },
+    {
+      "id": "gallery",
+      "name": "画廊",
+      "tagline": "暗色壁纸站 · 搜索结果封面墙",
+      "preview": "appearance/previews/gallery.svg",
+      "css": "appearance/config/gallery/appearance.css",
+      "js": ""
     }
   ]
 }

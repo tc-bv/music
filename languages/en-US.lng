@@ -1,0 +1,262 @@
+# Music Searcher — English (US)
+meta.name = English
+meta.html_lang = en
+
+app.tagline = Every source, one place to preview
+app.title = Multi-source music search
+app.eyebrow = SEARCH / STREAM / KEEP
+
+nav.library = LIBRARY
+nav.history = History
+nav.downloads = Downloads
+nav.appearance = Appearance
+nav.settings = Download & transcode
+nav.classic = Classic UI
+nav.disclaimer = Disclaimer
+nav.logout = Log out
+
+theme.dark = Dark
+theme.light = Light
+
+hero.title = Find everything you want to hear, <span>in one search.</span>
+hero.desc = NetEase, QQ Music, Kugou, Kuwo, Migu, Ximalaya…<br>Type a title or a song ID and let the rest happen here.
+hero.sources = sources
+hero.skins = skins
+hero.searches = searches
+
+search.mode = SEARCH MODE
+search.hint = Title / ID / page URL are all supported
+search.name = Title
+search.id = Song ID
+search.url = Page URL
+search.placeholder = e.g. Dancing Queen ABBA
+search.submit = Search
+search.loading = Searching...
+search.shortcut = Search · Back
+
+empty.title = Nothing searched yet
+empty.desc = Type a song title above, or switch to “Song ID / Page URL”.
+
+results.now = Now playing
+results.newSearch = New search
+track.transcode = Transcode & download
+track.addList = Add to download list
+track.sourceLinks = Direct links (128k / 320k)
+track.link320 = 320k link
+track.link320Same = 320k link (points to the same file as 128k)
+track.link128 = 128k link
+track.link128Classic = 128k classic link (music.163.com)
+track.link128New = 128k new link (CDN)
+track.download = Download
+track.details = Song info / lyrics / page URL
+track.pageUrl = Page URL
+track.songId = Song ID
+track.lyric = Lyrics
+track.open = Open
+track.copy = Copy
+footer.note = Data comes from the music platforms; this site only searches and previews.
+
+settings.title = Account & preferences
+settings.account = Current account
+settings.avatar = Upload avatar
+settings.avatarHint = svg / ico / png / jpg / webp / gif, max 2 MB
+settings.nameFormat = Custom file name format
+settings.searchPlay = Search & playback
+settings.defaultType = Default source
+settings.volume = Volume
+settings.lyrics = Show lyrics in player
+settings.play320 = Play 320k audio when available
+settings.show320Hint = Show same-file-as-128k hint
+settings.autoplay = Autoplay
+settings.showUnplayable = Show unplayable songs
+settings.showTrial = Show trial-clip songs
+settings.trialThreshold = Trial threshold (s)
+settings.pageSize = Per page
+settings.pageSizeUnit = songs
+settings.interface = Interface
+settings.language = Language
+settings.motion = Motion effects
+settings.motionFull = Full
+settings.motionLite = Lite
+settings.motionNone = None
+settings.transcode = Transcode output
+settings.record = Record into this user's database
+settings.recordQuery = Record search keywords
+settings.recordSearch = Record search results
+settings.recordPlay = Record play history
+settings.recordDownload = Record download history
+settings.persist = Persist download list
+settings.use320 = Prefer 320k as transcode source
+settings.lyricCache = Shared lyrics cache
+settings.lyricCacheHint = Lyrics live in store/lyric/, deduplicated by content hash; entries with zero references are removed.
+settings.cleanLyrics = Clean dead lyrics
+settings.dangerTitle = Delete account
+settings.dangerHint = Permanently deletes the account, avatar, settings and all history. This cannot be undone.
+
+history.title = Search · play · download history
+history.query = Keywords
+history.search = Search
+history.play = Play
+history.download = Download
+history.all = All
+history.searchPlaceholder = Search titles / artists / keywords in history
+history.clearKind = Clear this category
+history.clearAll = Clear all
+history.more = Load more
+history.newest = Newest first
+
+appearance.title = Pick a skin
+appearance.hint = Skins live in appearance/ — add one folder to extend.
+appearance.auto = Follow system
+appearance.light = Light
+appearance.dark = Dark
+
+download.title = Download queue
+download.all128 = Download all as 128k
+download.all320 = Download all as 320k
+download.transcodeAll = Transcode all
+download.clear = Clear list
+download.preparing = Preparing...
+
+common.cancel = Cancel
+common.confirm = OK
+common.close = Close
+
+disclaimer.title = Disclaimer
+disclaimer.text1 = Audio files come from third-party site APIs; nothing is modified here.
+disclaimer.text2 = Copyrights belong to the original sites. This site only queries data and stores or sells no audio.
+
+login.kicker = PRIVATE LIBRARY
+login.title = Your search, <br><span>only yours.</span>
+login.desc = Every account gets its own settings and history database. You reach the main screen only after signing in, and searches, previews, downloads and skins never mix between accounts.
+login.cookieNote = Session is kept in this browser until you log out
+login.cardTitle = Sign in / Create account
+login.cardSub = A fresh database is created on first use; existing accounts just enter their password.
+login.username = Username
+login.usernamePlaceholder = letters / digits / CJK, 1-32 chars
+login.password = Password
+login.passwordPlaceholder = at least 6 characters
+login.submit = Enter library
+login.users = Existing accounts
+login.note = Session is stored in a local cookie; your name, avatar, settings and history live on the server.<br>Logging out only clears the session — account data stays.
+login.classic = ← Back to classic UI
+# ---- Site names ----
+site.netease = NetEase
+site.qq = QQ Music
+site.kugou = Kugou
+site.kuwo = Kuwo
+site.baidu = Qianqian
+site.1ting = 1ting
+site.migu = Migu
+site.lizhi = Lizhi FM
+site.qingting = Qingting FM
+site.ximalaya = Ximalaya
+site.5singyc = 5sing Originals
+site.5singfc = 5sing Covers
+site.kg = Quanmin K歌
+
+# ---- Common ----
+theme.auto = Follow system
+common.copied = Copied
+common.none = N/A
+common.unknownSong = Unknown track
+common.thisSong = this track
+cover.art = Search result covers
+settings.languageAuto = Follow system
+settings.motionMore = More
+
+# ---- Lists / queue ----
+list.empty = No tasks yet
+list.more = Load more
+list.loading = One moment...
+list.noMore = No more results
+list.retry = Load failed, click to retry
+list.hiddenPrefix = Hidden
+list.hiddenDead = unplayable
+list.hiddenTrial = trial-only
+list.hiddenJoin = , 
+list.hiddenSuffix =  (you can enable them in settings)
+
+download.added = Added to the download list
+download.inList = Already in the list
+download.has320 = 320k available
+download.k128 = 128k
+download.k320 = 320k
+
+# ---- Alerts ----
+alert.needSong = Play a track first
+alert.noPlayable = None of these results has a playable source (membership or takedown)
+alert.skipDead = "{title}" cannot be played, skipped
+alert.fallback128 = The 320k link expired, switched back to 128k
+alert.playerInitFailed = Player failed to start, showing track info only
+alert.no128 = No 128k link
+alert.no320 = No 320k link
+alert.exportOk = Exported!
+alert.failed = Failed
+alert.persistOn = Download list persistence on
+alert.persistOff = Download list persistence off
+alert.confirmClear = Click again to confirm clearing the list
+alert.cleared = The list is now empty
+alert.switchingLang = Switching language...
+alert.badFile = Bad file: too small, maybe geo/copyright restricted or a network error
+alert.netFail = Request failed
+alert.netError = Network error
+alert.timeout = Link timed out
+alert.serverDown = The server seems to be taking a break
+alert.requestFail = Something went wrong, please retry
+alert.requestTimeout = Request timed out, please retry later
+alert.validName = Add the artist together with the title for better matches
+alert.validInput = Invalid input, see the help below
+
+# ---- Input examples ----
+placeholder.name = e.g. Dancing Queen ABBA
+placeholder.id = e.g. 25906124
+placeholder.url = e.g. http://music.163.com/#/song?id=25906124
+
+title.playing = Now playing: {title} - {author}
+# ---- 杂项（本轮补全） ----
+track.titlePlaceholder = Song title
+track.artistPlaceholder = Artist
+track.pullText = Fetching source file...
+track.transText = Processing...
+help.title = Supported sites and URL examples
+help.more = Show more
+help.kgNote = Use a song ID or page URL instead.
+netease.legacyTitle = NetEase fallback mode
+netease.legacyBody = The local enhanced API is unavailable, so the public NetEase API is used: 128k sources only, <strong>no 320k for now</strong>, and some paid or region-locked tracks may not preview.
+transcode.sampleRate = Sample rate
+transcode.bitrate = Bitrate (0 = VBR)
+transcode.mono = Mono
+transcode.stereo = Stereo
+history.subtitle = Search · Play · Download history
+classic.musicName = Music name
+classic.musicId = Music ID
+classic.musicUrl = Music URL
+classic.searching = Searching music...
+classic.back = Got it - click to search again
+classic.showInfo = Show track info (ID / lyrics / name / artist)
+classic.helpTip = <b>Red</b> items are <strong>music IDs</strong>; <u>underlined</u> items are <strong>music URLs</strong>
+classic.helpPipe = Qingting FM IDs need a <code>| (pipe)</code> separator, e.g. <code>158696|5266259</code>
+classic.helpTitle = Help & notes
+classic.varsBody = <b>Variables:</b><br>\n{title} - title<br>\n{author} - artist<br>\n{songid} - track ID<br>\n{quality} - quality (format + params when transcoding)<br>\n{random} - random number
+classic.notesBody = <b>Notes:</b><br>\n1. Settings take effect immediately.<br>\n2. If downloads are not saved, check whether the browser blocked multiple downloads.<br>\n3. Transcoding requires WebCodecs support.
+classic.guest = Guest mode
+classic.guestNote = No history is recorded; lists and settings are unavailable
+classic.login = Sign in / Create account
+classic.currentUser = Signed in as: 
+classic.toNew = New interface (sign out available)
+classic.settings = Global settings
+classic.kgNote = Only ID or URL parsing is supported, not name search
+placeholder.vars = Variables: {title}, {author}, {songid}, {quality}, {random}
+settings.theme = Theme
+
+# ---- 下载队列 v2.3.0 ----
+download.idle = Idle
+download.dragHint = Drag the handle to reorder
+download.start = Start download
+download.allDone = All done
+download.busy = The queue is still running
+download.remove = Remove
+alert.copied = Copied
+alert.noLink = No link yet
+settings.writeMeta=Write song metadata on download (title / artist / album / year / lyrics / cover)

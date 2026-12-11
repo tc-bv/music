@@ -1,0 +1,261 @@
+# Music Searcher — 日本語
+meta.name = 日本語
+meta.html_lang = ja
+
+app.tagline = 全サイト横断・ここで試聴
+app.title = 音楽マルチ検索
+app.eyebrow = SEARCH / STREAM / KEEP
+
+nav.library = ライブラリ
+nav.history = 履歴
+nav.downloads = ダウンロード
+nav.appearance = 外観
+nav.settings = ダウンロードと変換
+nav.classic = クラシック画面
+nav.disclaimer = 免責事項
+nav.logout = ログアウト
+
+theme.dark = ダーク
+theme.light = ライト
+
+hero.title = 聴きたい曲を、<span>一度の検索で。</span>
+hero.desc = NetEase、QQ Music、Kugou、Kuwo、Migu、Ximalaya……<br>曲名か曲 ID を入れるだけ。
+hero.sources = サイト
+hero.skins = スキン
+hero.searches = 検索
+
+search.mode = 検索モード
+search.hint = 曲名 / ID / ページ URL に対応
+search.name = 曲名
+search.id = 曲 ID
+search.url = ページ URL
+search.placeholder = 例：夜に駆ける YOASOBI
+search.submit = 検索
+search.loading = 検索中...
+search.shortcut = 検索 · 戻る
+
+empty.title = まだ検索していません
+empty.desc = 上の欄に曲名を入力するか、「曲 ID / ページ URL」に切り替えてください。
+
+results.now = 試聴中
+results.newSearch = 新しい検索
+track.transcode = 変換して保存
+track.addList = ダウンロード一覧に追加
+track.sourceLinks = 直リンク（128k / 320k）
+track.link320 = 320k リンク
+track.link320Same = 320k リンク（128k と同一ファイルを指しています）
+track.link128 = 128k リンク
+track.link128Classic = 128k 従来リンク（music.163.com）
+track.link128New = 128k 新リンク（CDN）
+track.download = ダウンロード
+track.details = 曲情報 / 歌詞 / ページ URL
+track.pageUrl = ページ URL
+track.songId = 曲 ID
+track.lyric = 歌詞
+track.open = 開く
+track.copy = コピー
+footer.note = データは各音楽サイトのものです。当サイトは検索と試聴のみを提供します。
+
+settings.title = アカウントと設定
+settings.account = 現在のアカウント
+settings.avatar = アイコンをアップロード
+settings.avatarHint = svg / ico / png / jpg / webp / gif、最大 2 MB
+settings.nameFormat = ファイル名の書式
+settings.searchPlay = 検索と再生
+settings.defaultType = 既定のサイト
+settings.volume = 音量
+settings.lyrics = 歌詞を表示
+settings.play320 = 320k があれば 320k で再生
+settings.show320Hint = 320k 同一ファイルのヒントを表示
+settings.autoplay = 自動再生
+settings.showUnplayable = 再生できない曲を表示
+settings.showTrial = 試聴用の曲を表示
+settings.trialThreshold = 試聴のしきい値（秒）
+settings.pageSize = 1 ページ
+settings.pageSizeUnit = 曲
+settings.interface = 表示
+settings.language = 言語
+settings.motion = アニメーション
+settings.motionFull = すべて
+settings.motionLite = 軽め
+settings.motionNone = なし
+settings.transcode = 変換出力
+settings.record = このユーザーの DB に記録
+settings.recordQuery = 検索キーワードを記録
+settings.recordSearch = 検索結果を記録
+settings.recordPlay = 再生履歴を記録
+settings.recordDownload = ダウンロード履歴を記録
+settings.persist = ダウンロード一覧を保持
+settings.use320 = 変換元に 320k を優先
+settings.lyricCache = 共有歌詞キャッシュ
+settings.lyricCacheHint = 歌詞は store/lyric/ に内容ハッシュで重複排除して保存。参照 0 のものは削除されます。
+settings.cleanLyrics = 未使用の歌詞を削除
+settings.dangerTitle = アカウント削除
+settings.dangerHint = アカウント、アイコン、設定、履歴を完全に削除します。元に戻せません。
+
+history.title = 検索・再生・ダウンロード履歴
+history.query = キーワード
+history.search = 検索
+history.play = 再生
+history.download = ダウンロード
+history.all = すべて
+history.searchPlaceholder = 履歴から曲名 / アーティスト / キーワードを検索
+history.clearKind = この分類を削除
+history.clearAll = すべて削除
+history.more = さらに読み込む
+history.newest = 新しい順
+
+appearance.title = スキンを選択
+appearance.hint = スキンは appearance/ にあります。フォルダを追加すれば拡張できます。
+appearance.auto = システムに従う
+appearance.light = ライト
+appearance.dark = ダーク
+
+download.title = ダウンロード待ち
+download.all128 = すべて 128k で保存
+download.all320 = すべて 320k で保存
+download.transcodeAll = まとめて変換
+download.clear = 一覧を空にする
+download.preparing = 準備中...
+
+common.cancel = キャンセル
+common.confirm = 決定
+common.close = 閉じる
+
+disclaimer.title = 免責事項
+disclaimer.text1 = 音声ファイルは各サイトの API から取得しており、当サイトは一切改変しません。
+disclaimer.text2 = 著作権は各サイトに帰属します。当サイトはデータ検索のみを提供し、音声の保存・販売は行いません。
+
+login.kicker = プライベートライブラリ
+login.title = あなたの検索は、<br><span>あなただけのもの。</span>
+login.desc = アカウントごとに設定と履歴のデータベースがあります。ログイン後にメイン画面へ進み、検索・試聴・ダウンロード・外観はアカウント間で混ざりません。
+login.cookieNote = ログイン状態はログアウトするまでこのブラウザに保存されます
+login.cardTitle = ログイン / アカウント作成
+login.cardSub = 初回は自動でデータベースを作成します。既存の方はパスワードを入力してください。
+login.username = ユーザー名
+login.usernamePlaceholder = 漢字 / 英数字、1〜32 文字
+login.password = パスワード
+login.passwordPlaceholder = 6 文字以上
+login.submit = ライブラリへ
+login.users = 既存のアカウント
+login.note = ログイン状態は Cookie に、名前・アイコン・設定・履歴はサーバーに保存されます。<br>ログアウトはログイン状態だけを消し、アカウントデータは残ります。
+login.classic = ← クラシック画面に戻る
+# ---- サイト名 ----
+site.netease = NetEase
+site.qq = QQ Music
+site.kugou = Kugou
+site.kuwo = Kuwo
+site.baidu = Qianqian
+site.1ting = 1ting
+site.migu = Migu
+site.lizhi = Lizhi FM
+site.qingting = Qingting FM
+site.ximalaya = Ximalaya
+site.5singyc = 5sing オリジナル
+site.5singfc = 5sing カバー
+site.kg = 全民K歌
+
+# ---- 共通 ----
+theme.auto = システムに従う
+common.copied = コピーしました
+common.none = なし
+common.unknownSong = 不明な曲
+common.thisSong = この曲
+cover.art = 検索結果のジャケット
+settings.languageAuto = システムに従う
+settings.motionMore = さらに多く
+
+# ---- リスト ----
+list.empty = タスクはありません
+list.more = さらに読み込む
+list.loading = 少々お待ちください...
+list.noMore = これ以上ありません
+list.retry = 読み込み失敗、クリックで再試行
+list.hiddenPrefix = 非表示
+list.hiddenDead = 曲は再生できません
+list.hiddenTrial = 曲は試聴のみ
+list.hiddenJoin = 、
+list.hiddenSuffix = （設定で表示できます）
+
+download.added = ダウンロード一覧に追加しました
+download.inList = すでに一覧にあります
+download.has320 = 320k あり
+download.k128 = 128k
+download.k320 = 320k
+
+# ---- 通知 ----
+alert.needSong = 先に曲を再生してください
+alert.noPlayable = 再生できる音源がありません（会員限定または配信停止の可能性）
+alert.skipDead = 「{title}」は再生できないためスキップしました
+alert.fallback128 = 320k リンクが失効したため 128k に戻しました
+alert.playerInitFailed = プレイヤーを初期化できませんでした。曲情報のみ表示します
+alert.no128 = 128k リンクがありません
+alert.no320 = 320k リンクがありません
+alert.exportOk = 書き出しました
+alert.failed = 失敗
+alert.persistOn = ダウンロード一覧の保持を有効にしました
+alert.persistOff = ダウンロード一覧の保持を無効にしました
+alert.confirmClear = もう一度クリックで一覧を消去します
+alert.cleared = 一覧を空にしました
+alert.switchingLang = 言語を切り替えています...
+alert.badFile = ファイル異常：サイズが小さすぎます（権利制限か通信エラー）
+alert.netFail = リクエスト失敗
+alert.netError = ネットワークエラー
+alert.timeout = リンクがタイムアウトしました
+alert.serverDown = サーバーが応答していないようです
+alert.requestFail = 問題が発生しました。再試行してください
+alert.requestTimeout = タイムアウトしました。後でもう一度お試しください
+alert.validName = 曲名とアーティストを一緒に入力すると精度が上がります
+alert.validInput = 入力が正しくありません。下のヘルプをご覧ください
+
+placeholder.name = 例：夜に駆ける YOASOBI
+placeholder.id = 例：25906124
+placeholder.url = 例：http://music.163.com/#/song?id=25906124
+
+title.playing = 再生中: {title} - {author}
+# ---- 杂项（本轮补全） ----
+track.titlePlaceholder = 曲名
+track.artistPlaceholder = アーティスト
+track.pullText = 音源を取得中...
+track.transText = 処理中...
+help.title = 対応サイトと URL の例
+help.more = もっと見る
+help.kgNote = 曲 ID またはページ URL を使用してください。
+netease.legacyTitle = NetEase フォールバックモード
+netease.legacyBody = ローカル拡張 API が見つからないため、公開 API で検索しています：128k のみ取得でき <strong>320k は未対応</strong>、一部の有料・権利楽曲は試聴できない場合があります。
+transcode.sampleRate = サンプルレート
+transcode.bitrate = ビットレート (0=VBR)
+transcode.mono = モノラル
+transcode.stereo = ステレオ
+history.subtitle = 検索 · 再生 · ダウンロード履歴
+classic.musicName = 曲名
+classic.musicId = 楽曲 ID
+classic.musicUrl = 楽曲 URL
+classic.searching = 関連曲を検索中...
+classic.back = 取得しました √ 続けて検索
+classic.showInfo = 曲情報を表示 (ID / 歌詞 / 曲名 / アーティスト)
+classic.helpTip = <b>赤字</b> は <strong>楽曲 ID</strong>、<u>下線</u> は <strong>楽曲 URL</strong>
+classic.helpPipe = Qingting FM の ID は <code>| (パイプ)</code> で連結します（例: <code>158696|5266259</code>）
+classic.helpTitle = ヘルプと注意
+classic.varsBody = <b>利用できる変数:</b><br>\n{title} - 曲名<br>\n{author} - アーティスト<br>\n{songid} - 曲 ID<br>\n{quality} - 音質（変換時は形式+パラメータ）<br>\n{random} - 乱数
+classic.notesBody = <b>注意事項:</b><br>\n1. 設定変更は即時反映されます。<br>\n2. ダウンロードが保存されない場合は、複数ファイルのダウンロードがブロックされていないか確認してください。<br>\n3. 変換には WebCodecs 対応ブラウザが必要です。
+classic.guest = ゲストモード
+classic.guestNote = 履歴は保存されず、リストと設定は利用できません
+classic.login = ログイン / アカウント作成
+classic.currentUser = ログイン中: 
+classic.toNew = 新しい画面（ログアウト可）
+classic.settings = 全体設定
+classic.kgNote = ID または URL の解析のみ対応、名前検索は不可
+placeholder.vars = 変数: {title}, {author}, {songid}, {quality}, {random}
+settings.theme = テーマ
+
+# ---- 下载队列 v2.3.0 ----
+download.idle = 待機中
+download.dragHint = 左のハンドルをドラッグして順序を変更
+download.start = ダウンロード開始
+download.allDone = すべて完了
+download.busy = キューが実行中です
+download.remove = 削除
+alert.copied = コピーしました
+alert.noLink = リンクがありません
+settings.writeMeta=ダウンロード時に曲のメタデータを書き込む（タイトル / アーティスト / アルバム / 年 / 歌詞 / カバー）
