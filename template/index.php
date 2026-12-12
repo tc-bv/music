@@ -50,7 +50,7 @@ $ms_langs = i18n::available();
   <link rel="preload" href="static/fonts/fontawesome-webfont.woff?v=4.3.0" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="static/css/amazeui.min.css?v=2.7.0">
   <link rel="stylesheet" href="static/css/APlayer.min.css">
-  <link rel="stylesheet" href="static/css/app.css?v=3.2.3">
+  <link rel="stylesheet" href="static/css/app.css?v=3.2.5">
   <link rel="stylesheet" id="ms-skin-css" href="appearance/config/<?php echo htmlspecialchars($ms_skin, ENT_QUOTES, 'UTF-8'); ?>/appearance.css?v=2.3.0">
   <script>
     (function () {
@@ -605,8 +605,8 @@ $ms_langs = i18n::available();
     ?>;
   </script>
   <script src="static/js/history.js?v=2.9.1"></script>
-  <script src="static/js/app/ui.js?v=2.10.2"></script>
-  <script src="static/js/music.js?v=2.10.4"></script>
+  <script src="static/js/app/ui.js?v=2.10.3"></script>
+  <script src="static/js/music.js?v=2.10.8"></script>
 </body>
 </html>
 

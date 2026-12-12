@@ -96,12 +96,28 @@
     return MS_FX_DURATION[level] == null ? 240 : MS_FX_DURATION[level];
   }
 
+  // 同一个弹窗可能在关闭动画没跑完时又被打开（例如连续两次确认），
+  // 用一个自增令牌让旧的关闭回调失效，否则它会把刚打开的 show 抹掉。
+  var fxToken = 0;
+
   function hideWithFx(el) {
     if (!el || !el.classList.contains('show') || el.classList.contains('ms-closing')) return;
     var dur = msFxDuration();
     if (!dur) { el.classList.remove('show'); return; }
+    var token = ++fxToken;
+    el.dataset.fxToken = String(token);
     el.classList.add('ms-closing');
-    setTimeout(function () { el.classList.remove('show', 'ms-closing'); }, dur);
+    setTimeout(function () {
+      if (el.dataset.fxToken !== String(token)) return;
+      el.classList.remove('show', 'ms-closing');
+    }, dur);
+  }
+
+  function showWithFx(el) {
+    if (!el) return;
+    el.dataset.fxToken = String(++fxToken);
+    el.classList.remove('ms-closing');
+    el.classList.add('show');
   }
 
   window.MSModalFx = { hide: hideWithFx, duration: msFxDuration };
@@ -148,9 +164,8 @@
       if (body) body.textContent = message || '';
       if (ok) ok.textContent = options.confirmText || L('common.confirm', '确定');
       confirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
-      modal.classList.remove('ms-closing');
-      modal.classList.add('show');
-      if (overlay) { overlay.classList.remove('ms-closing'); overlay.classList.add('show'); }
+      showWithFx(modal);
+      showWithFx(overlay);
       document.body.classList.add('ms-modal-open');
       setTimeout(function () {
         var cancel = $('ms-confirm-cancel');

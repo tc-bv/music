@@ -127,7 +127,8 @@ img { max-width: 100%; }
   background: var(--sidebar);
   border-right: 1px solid var(--line);
   /* 不做背景模糊：Chromium 下 fixed 弹窗会因此只绘制顶部一条 */
-  z-index: 20;
+  /* 高于遮罩（70）但低于弹窗（80）：面板开着时导航仍可点，用来直接切换面板 */
+  z-index: 75;
 }
 .ms-brand { display: flex; gap: 13px; align-items: center; }
 .ms-brand-mark {
@@ -670,9 +671,9 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
   z-index: 70;
   display: none;
   background: rgba(4, 6, 12, .58);
-  
+  pointer-events: none;
 }
-.modal-overlay.show { display: block; }
+.modal-overlay.show { display: block; pointer-events: auto; }
 .custom-modal {
   position: fixed;
   top: 50%;

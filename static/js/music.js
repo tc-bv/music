@@ -372,10 +372,22 @@ function getRandomVinyl() {
       return { songs: songs, hiddenUnplayable: hiddenUnplayable, hiddenTrial: hiddenTrial };
   }
 
+  // 网易云 CDN 直链（m701 / 20261212…）带日期和签名，过期就 403；
+  // 128k 优先用永不过期的传统 outer/url，CDN 直链只在需要时现取。
+  function isNeteaseItem(item) {
+      return !!item && item.type === 'netease' && /^\d+$/.test(String(item.songid == null ? '' : item.songid));
+  }
+
+  function legacy128Link(item) {
+      return 'https://music.163.com/song/media/outer/url?id=' + (item && item.songid ? item.songid : '') + '.mp3';
+  }
+
   // 320k 链接有时效性：保留 128k 原件，失败时可回退
   function normalizeSong(song) {
       if (!song) return song;
-      if (song.url && !song.__url128) song.__url128 = song.url;
+      if (isNeteaseItem(song) && song.url_legacy) song.__url128 = song.url_legacy;
+      else if (song.url && !song.__url128) song.__url128 = song.url;
+      if (isNeteaseItem(song)) song.__cdn128 = song.url_cdn || song.url;
       return song;
   }
 
@@ -456,6 +468,24 @@ function getRandomVinyl() {
       return;
     }
 
+    // 传统直链也可能拿不到（版权/vip），这时现取一条新的 128k CDN 直链再试
+    if (dead && isNeteaseItem(dead) && !dead.__fresh128Tried) {
+      dead.__fresh128Tried = true;
+      getFresh128Url(dead).then(function (fresh) {
+        dead.url = fresh;
+        dead.__cdn128 = fresh;
+        if (activeSong && String(activeSong.songid) === String(dead.songid)) {
+          $('#j-src').val(fresh);
+        }
+        try { if (player.audios) delete player.audios[idx]; } catch (e) {}
+        resetPlayButton();
+        try { player.setMusic(idx); player.play(); } catch (e) {}
+      }).catch(function () {
+        handlePlayFailure();
+      });
+      return;
+    }
+
     markSongDead(idx);
     try { if (player.audio && !player.audio.paused) player.audio.pause(); } catch (e) {}
     resetPlayButton();
@@ -502,11 +532,13 @@ function getRandomVinyl() {
 
   // ================== 下载列表管理 ==================
   var downloadList = [];
+  var dlState = { running: false, done: 0 };
   if (settings.isPersist) {
       try { downloadList = JSON.parse(configValue('mc_download_list', '[]')) || []; }
       catch (e) { downloadList = []; }
   }
-  updateDownloadUI();
+  // 首屏渲染失败不能连累后面的绑定：一次异常会让整个页面按钮全失效
+  try { updateDownloadUI(); } catch (e) { if (window.console) console.error(e); }
 
   function saveListToLocal() {
       if (settings.isPersist) configStore('mc_download_list', JSON.stringify(downloadList));
@@ -522,8 +554,6 @@ function getRandomVinyl() {
       if (!item || !item.pic) return '';
       return getProxyDownloadUrl(item.pic, 'cover.jpg');
   }
-
-  var dlState = { running: false, done: 0 };
 
   function rowQuality(item) {
       if (item.url_320 && item.__quality === '320') return '320';
@@ -1141,7 +1171,18 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress, 
 
   async function processSingle(item, baseName, progressCallbacks) {
       var use320 = !!(settings.use320ForTranscode && item.url_320);
-      var sourceUrl = use320 ? item.url_320 : item.url;
+      var sourceUrl;
+      if (use320) {
+          // 320k 直链会过期，转码前现取一条
+          sourceUrl = isNeteaseItem(item)
+              ? await getFresh320Url(item).catch(function () { return item.url_320; })
+              : item.url_320;
+      } else if (isNeteaseItem(item)) {
+          // 128k 同理：优先传统直链，拿不到再取新鲜的 CDN 直链
+          sourceUrl = await resolve128Url(item);
+      } else {
+          sourceUrl = item.url;
+      }
       var qualityUsed = use320 ? '320' : '128';
       var ext = settings.fmt;
       var finalBlob = null;
@@ -1214,22 +1255,135 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress, 
       });
   }
 
-  function openModal(id) { $('#j-modal-overlay').removeClass('ms-closing').addClass('show'); $(id).removeClass('ms-closing').addClass('show'); document.body.classList.add('ms-modal-open'); }
-  function closeModals() {
-      var dur = window.MSModalFx ? MSModalFx.duration() : 200;
-      $('.custom-modal').each(function () {
-          if (window.MSModalFx) MSModalFx.hide(this);
-          else $(this).removeClass('show');
+  // 128k 的 CDN 直链和 320k 一样带时效，链接里的日期段一过就 403，每次用之前现取
+  function getFresh128Url(item, retryCount) {
+      retryCount = retryCount || 0;
+      return new Promise(function(resolve, reject) {
+          if (!item.songid) return reject('缺少歌曲 ID');
+          $.ajax({
+              type: 'POST', url: getUrl(), timeout: 10000,
+              data: { input: item.songid, filter: 'id', type: item.type || 'netease' },
+              dataType: 'json',
+              success: function(res) {
+                  var row = (res && res.code === 200 && res.data && res.data.length) ? res.data[0] : null;
+                  var link = row ? (row.url_cdn || row.url || '') : '';
+                  if (link && link.indexOf('try') < 0 && link.indexOf('freeTrial') < 0) return resolve(link);
+                  if (retryCount < 2) {
+                      setTimeout(function() { getFresh128Url(item, retryCount + 1).then(resolve).catch(reject); }, 400);
+                  } else {
+                      reject('暂无 128k 链接');
+                  }
+              },
+              error: function() {
+                  if (retryCount < 2) {
+                      setTimeout(function() { getFresh128Url(item, retryCount + 1).then(resolve).catch(reject); }, 400);
+                  } else {
+                      reject('获取 128k 失败');
+                  }
+              }
+          });
       });
-      var overlay = document.getElementById('j-modal-overlay');
-      if (window.MSModalFx) MSModalFx.hide(overlay);
-      else if (overlay) overlay.classList.remove('show');
-      setTimeout(function () { document.body.classList.remove('ms-modal-open'); }, dur);
   }
-  $('#j-fab').on('click', function() { openModal('#j-download-panel'); });
-  $('#j-settings-fab').on('click', function() { openModal('#j-settings-panel'); });
+
+  // 下载用：网易云先走传统直链，拿不到再现取 CDN 直链，最后退回搜索时那条
+  function fetch128(item, onProgress) {
+      if (!isNeteaseItem(item)) return fetchBlob(item.url, onProgress);
+      var legacy = item.url_legacy || legacy128Link(item);
+      var tried = [];
+      function attempt(url) {
+          if (!url || tried.indexOf(url) > -1) return Promise.reject(new Error('没有可用的 128k 链接'));
+          tried.push(url);
+          return fetchBlob(url, onProgress);
+      }
+      return attempt(legacy).catch(function() {
+          return getFresh128Url(item).then(function(fresh) {
+              item.__cdn128 = fresh;
+              if (activeSong && String(activeSong.songid) === String(item.songid)) $('#j-src').val(fresh);
+              return attempt(fresh);
+          });
+      }).catch(function() {
+          return attempt(item.__cdn128 || item.url);
+      });
+  }
+
+  // 转码要一条此刻能用的 URL
+  function resolve128Url(item) {
+      if (!isNeteaseItem(item)) return Promise.resolve(item.url);
+      return getFresh128Url(item).catch(function() {
+          return item.url_legacy || legacy128Link(item) || item.url;
+      });
+  }
+
+  // 弹窗统一入口：进出动画 + 兜底清理。之前 MSModalFx 从未定义，
+// 关闭是硬切，动画被打断时 show/ms-closing 会留在页面上，遮罩把整页点击锁死。
+  window.MSModalFx = {
+      duration: function () {
+          var motion = document.documentElement.getAttribute('data-motion') || 'full';
+          return motion === 'none' ? 0 : 240;
+      },
+      hide: function (el) {
+          var node = el && el.jquery ? el[0] : el;
+          if (!node) return;
+          if (!node.classList.contains('show') || !window.MSModalFx.duration()) {
+              node.classList.remove('show', 'ms-closing');
+              return;
+          }
+          var done = false;
+          var finish = function () {
+              if (done) return;
+              done = true;
+              node.classList.remove('show', 'ms-closing');
+              node.removeEventListener('animationend', onEnd);
+          };
+          var onEnd = function (e) { if (e.target === node) finish(); };
+          node.classList.add('ms-closing');
+          node.addEventListener('animationend', onEnd);
+          setTimeout(finish, window.MSModalFx.duration() + 80);
+      }
+  };
+
+  // 同一时间只留一个面板；残留遮罩在打开前先清掉
+  function openModal(id) {
+      $('.custom-modal.show').each(function () {
+          if (this.id && '#' + this.id !== id) $(this).removeClass('show ms-closing');
+      });
+      $('#j-modal-overlay').removeClass('ms-closing').addClass('show');
+      $(id).removeClass('ms-closing').addClass('show');
+      document.body.classList.add('ms-modal-open');
+  }
+  function togglePanel(id) {
+      if ($(id).hasClass('show')) closeModals();
+      else openModal(id);
+  }
+  function closeModals() {
+      var dur = window.MSModalFx.duration();
+      $('.custom-modal.show').each(function () { window.MSModalFx.hide(this); });
+      var overlay = document.getElementById('j-modal-overlay');
+      if (overlay) window.MSModalFx.hide(overlay);
+      setTimeout(function () {
+          document.body.classList.remove('ms-modal-open');
+          $('.custom-modal').removeClass('ms-closing');
+          var ov = document.getElementById('j-modal-overlay');
+          if (ov && !document.querySelector('.custom-modal.show')) ov.classList.remove('show', 'ms-closing');
+      }, dur + 100);
+  }
+  $('#j-fab').on('click', function () { togglePanel('#j-download-panel'); });
+  $('#j-settings-fab').on('click', function () { togglePanel('#j-settings-panel'); });
   $('#j-panel-close, #j-settings-close').on('click', closeModals);
-  $('#j-modal-overlay').on('click', closeModals);
+  $('#j-modal-overlay').on('click', function (e) { if (e.target === this) closeModals(); });
+  $(document).on('keydown', function (e) {
+      if (e.key !== 'Escape' && e.keyCode !== 27) return;
+      if (!document.querySelector('.custom-modal.show')) return;
+      closeModals();
+  });
+  // 页面从 bfcache 恢复或动画被打断时，别让遮罩继续挡着导航
+  window.addEventListener('pageshow', function () {
+      if (!document.querySelector('.custom-modal.show')) {
+          var ov = document.getElementById('j-modal-overlay');
+          if (ov) ov.classList.remove('show', 'ms-closing');
+          document.body.classList.remove('ms-modal-open');
+      }
+  });
 
   $('#j-name-format').on('input change', function() { settings.nameFormat = $(this).val(); configStore('mc_name_format', settings.nameFormat); });
   $('#j-record-query-toggle').on('change', function() { settings.recordQuery = $(this).prop('checked'); configStore('mc_record_query', settings.recordQuery); });
@@ -1304,13 +1458,8 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress, 
   $('#j-transcode-btn').on('click', function() {
       var currentData = playerList[player.playIndex];
       if (!currentData || !currentData.url) return showToast(L('alert.needSong', '请先解析并播放该歌曲'));
-      // 转码源单独判断：与“播放器用 320k 播放”解耦，避免把 320k 当成 128k 转
-      var sourceUrl = settings.use320ForTranscode && currentData.url_320
-          ? currentData.url_320
-          : (currentData.__url128 || currentData.url);
-      if (sourceUrl && sourceUrl !== currentData.url) {
-          currentData = $.extend({}, currentData, { url: sourceUrl });
-      }
+      // 转码源在 processSingle 里按码率现取（320k / 128k 直链都会过期），这里不再复用缓存链接
+      currentData = $.extend({}, currentData);
       var suffix = (settings.fmt === 'opus' || settings.fmt === 'mp3') ? ((settings.br == 0) ? 'VBR' : settings.br + 'k') : settings.sr + 'Hz_' + settings.depth;
       var baseName = generateFileName(currentData, suffix);
       var $btn = $(this).prop('disabled', true);
@@ -1419,15 +1568,24 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress, 
 
           var urlPromise = (q === '320')
               ? getFresh320Url(item).catch(function () { item.__quality = '128'; return item.url; })
-              : Promise.resolve(item.url);
+              : (isNeteaseItem(item) ? Promise.resolve('') : Promise.resolve(item.url));
 
-          urlPromise.then(function (url) {
-              return fetchBlob(url, function (p) {
-                  item.__pct = p;
-                  setRowBar(idx, p);
-                  setOverall(idx, p, label);
-              });
-          }).then(function (blob) {
+          var blobPromise;
+          if (q === '320') {
+              blobPromise = urlPromise.then(function (url) { return fetchBlob(url, function (p) { item.__pct = p; setRowBar(idx, p); setOverall(idx, p, label); }); })
+                  .catch(function () {
+                      // 320k 拿不到就按 128k 下，128k 每次现取
+                      item.__quality = '128';
+                      return fetch128(item, function (p) { item.__pct = p; setRowBar(idx, p); setOverall(idx, p, label); });
+                  });
+          } else if (isNeteaseItem(item)) {
+              blobPromise = fetch128(item, function (p) { item.__pct = p; setRowBar(idx, p); setOverall(idx, p, label); });
+          } else {
+              blobPromise = urlPromise.then(function (url) { return fetchBlob(url, function (p) { item.__pct = p; setRowBar(idx, p); setOverall(idx, p, label); }); });
+          }
+
+          blobPromise
+          .then(function (blob) {
               return writeMetadata(blob, item, q);
           }).then(function (blob) {
               saveBlobAsFile(blob, generateFileName(item, q) + '.mp3');
@@ -1650,19 +1808,29 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress, 
                   $('#j-src-wrapper').toggle(!!newUrl || !isNeteaseSong);
                   fitSourceFields();
 
+                  // CDN 直链会过期：选中歌曲后静默换一条新的，播放器/下载都拿得到可用链接
+                  if (isNeteaseItem(data)) {
+                      getFresh128Url(data).then(function (fresh) {
+                          if (activeSong !== data) return;
+                          data.__cdn128 = fresh;
+                          $('#j-src').val(fresh);
+                          fitSourceFields();
+                      }).catch(function () {});
+                  }
+
                   $('#j-lrc').val(data.lrc); $('#j-lrc-btn').attr('href', 'data:application/octet-stream;base64,' + btoa(unescape(encodeURIComponent(data.lrc))));
                   $('#j-lrc-btn-icon').attr('class', 'am-icon-download');
                   $('#j-songid').val(data.songid); $('#j-name').val(data.title); $('#j-author').val(data.author);
 
                   var dlName128 = generateFileName(data, '128'); var dlName320 = generateFileName(data, '320');
 
-                  var bindDownload = function (btnSel, barSel, getUrl, quality) {
+                  var bindDownload = function (btnSel, barSel, fetcher, quality) {
                       $(btnSel).off('click').on('click', function (e) {
                           e.preventDefault();
-                          var link = getUrl();
-                          if (!link) return showToast(L('alert.no128', '暂无 128k 链接'));
                           $(barSel).val(0).show();
-                          fetchBlob(link, function (percent) { $(barSel).val(percent); })
+                          var onProgress = function (percent) { $(barSel).val(percent); };
+                          Promise.resolve()
+                              .then(function () { return fetcher(onProgress); })
                               .then(function (blob) {
                                   return writeMetadata(blob, data, quality);
                               })
@@ -1675,8 +1843,19 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress, 
                       });
                   };
 
-                  bindDownload('#j-src-btn', '#j-progress-128', function () { return newUrl; }, '128');
-                  bindDownload('#j-src-legacy-btn', '#j-progress-legacy', function () { return legacyUrl; }, '128');
+                  // 新版直链（m701 这类 CDN）：链接带日期，过期即 403，点一次现取一次
+                  bindDownload('#j-src-btn', '#j-progress-128', function (onProgress) {
+                      if (!isNeteaseItem(data)) return fetchBlob(newUrl, onProgress);
+                      return getFresh128Url(data).then(function (fresh) {
+                          data.__cdn128 = fresh;
+                          $('#j-src').val(fresh);
+                          return fetchBlob(fresh, onProgress);
+                      }).catch(function () { return fetchBlob(newUrl, onProgress); });
+                  }, '128');
+                  // 传统直链：永不过期，优先走它；拿不到再取 CDN
+                  bindDownload('#j-src-legacy-btn', '#j-progress-legacy', function (onProgress) {
+                      return fetch128(data, onProgress);
+                  }, '128');
                   $('#j-src320-btn').off('click').on('click', function (e) {
                       e.preventDefault();
                       if (!url320) return showToast(L('alert.no320', '暂无 320k 链接'));

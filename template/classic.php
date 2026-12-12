@@ -144,7 +144,8 @@ if (!in_array($ms_motion, array('more', 'full', 'lite', 'none'), true)) {
             display: flex;
             flex-direction: column;
             gap: 15px;
-            z-index: 9997;
+            /* 与弹窗同层、晚于遮罩绘制：面板打开时这两个按钮仍然可点，用来直接切换 */
+            z-index: 9999;
         }
         .download-fab {
             width: 50px;
@@ -662,7 +663,7 @@ if (!in_array($ms_motion, array('more', 'full', 'lite', 'none'), true)) {
       }
     </script>
     <script src="static/js/history.js?v=2.8.1"></script>
-    <script src="static/js/music.js?v=2.10.4"></script>
+    <script src="static/js/music.js?v=2.10.8"></script>
 </body>
 </html>
 

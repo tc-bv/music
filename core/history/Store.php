@@ -19,6 +19,8 @@ class Store
     private $lyricDir;
     /** @var \SQLite3|null */
     private $refDb = null;
+    /** refs 库是否已 ATTACH 到用户库连接（同一事务内维护计数，崩溃不会漏减） */
+    private $refsAttached = false;
     private $lastInsertedLyricsHash = '';
 
     private const KINDS = array('search', 'play', 'download');
@@ -172,6 +174,7 @@ class Store
     {
         $count = 0;
         $hashes = array();
+        $atomic = $this->attachRefs();
         $this->db->exec('BEGIN IMMEDIATE');
         try {
             foreach ($rows as $row) {
@@ -182,12 +185,15 @@ class Store
                     }
                 }
             }
+            if ($atomic && $hashes) {
+                $this->adjustRefsOn($this->db, array_count_values($hashes), 1, 'lyricrefs.refs');
+            }
             $this->db->exec('COMMIT');
         } catch (\Throwable $e) {
             $this->db->exec('ROLLBACK');
             throw $e;
         }
-        if ($hashes) {
+        if (!$atomic && $hashes) {
             $this->adjustRefs(array_count_values($hashes), 1);
         }
         return $count;
@@ -384,6 +390,100 @@ class Store
     }
 
     /**
+     * refs 库和用户库是两个文件，引用计数却必须跟历史的增删同生共死：
+     * 这里把 refs 库 ATTACH 到用户库连接上，两边用同一个事务写入，
+     * 进程被杀 / 请求中断都不会出现“历史删了、计数没减”的泄漏。
+     */
+    private function attachRefs()
+    {
+        if ($this->refsAttached) {
+            return true;
+        }
+        if (!$this->lyricRefDb()) {
+            return false;
+        }
+        $path = dirname($this->lyricDir) . DIRECTORY_SEPARATOR . 'lyric-refs.db';
+        try {
+            $this->db->exec("ATTACH DATABASE '" . $this->db->escapeString($path) . "' AS lyricrefs");
+            $this->refsAttached = true;
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * 维护引用计数；$table 传 'refs' 或已 ATTACH 的 'lyricrefs.refs'。
+     * 不加事务，调用方负责 BEGIN / COMMIT。
+     *
+     * @return array 归零后需要删除的 hash
+     */
+    private function adjustRefsOn(\SQLite3 $db, array $counts, $delta, $table = 'refs')
+    {
+        if (!$counts || $delta === 0) {
+            return array();
+        }
+
+        $stmt = $db->prepare(
+            'UPDATE ' . $table . '
+             SET refs = MAX(0, refs + :delta),
+                 bytes = CASE WHEN :bytes > 0 THEN :bytes ELSE bytes END,
+                 updated_at = :updated
+             WHERE hash = :hash'
+        );
+        $insert = $db->prepare(
+            'INSERT OR IGNORE INTO ' . $table . ' (hash, refs, bytes, updated_at)
+             VALUES (:hash, :refs, :bytes, :updated)'
+        );
+        $peek = $db->prepare('SELECT refs FROM ' . $table . ' WHERE hash = :hash');
+        $now = time();
+        $dead = array();
+
+        foreach ($counts as $hash => $count) {
+            $hash = (string) $hash;
+            $count = (int) $count;
+            if ($count <= 0 || !preg_match('/^[a-f0-9]{64}$/', $hash)) {
+                continue;
+            }
+            $change = $delta * $count;
+            $bytes = 0;
+            $file = $this->lyricDir . DIRECTORY_SEPARATOR . $hash . '.lrc';
+            if ($delta > 0 && is_file($file)) {
+                $bytes = (int) @filesize($file);
+            }
+            $stmt->bindValue(':delta', $change, SQLITE3_INTEGER);
+            $stmt->bindValue(':bytes', $bytes, SQLITE3_INTEGER);
+            $stmt->bindValue(':updated', $now, SQLITE3_INTEGER);
+            $stmt->bindValue(':hash', $hash, SQLITE3_TEXT);
+            $stmt->execute();
+            $changed = $db->changes();
+            $stmt->reset();
+            if ($changed === 0 && $change > 0) {
+                $insert->bindValue(':hash', $hash, SQLITE3_TEXT);
+                $insert->bindValue(':refs', $change, SQLITE3_INTEGER);
+                $insert->bindValue(':bytes', $bytes, SQLITE3_INTEGER);
+                $insert->bindValue(':updated', $now, SQLITE3_INTEGER);
+                $insert->execute();
+                $insert->reset();
+            } elseif ($delta < 0 && $changed > 0) {
+                $peek->bindValue(':hash', $hash, SQLITE3_TEXT);
+                $row = $peek->execute()->fetchArray(SQLITE3_ASSOC);
+                $peek->reset();
+                if (!$row || (int) $row['refs'] <= 0) {
+                    $dead[] = $hash;
+                }
+            }
+        }
+
+        $stmt->close();
+        $insert->close();
+        $peek->close();
+        return $dead;
+    }
+
+    /**
+     * 独立连接上的计数维护（迁移、注销等不进用户库事务的场景）。
+     *
      * @param array $counts hash => 对应记录数量
      * @param int $delta +1 或 -1
      */
@@ -399,58 +499,7 @@ class Store
 
         try {
             $db->exec('BEGIN IMMEDIATE');
-            $stmt = $db->prepare(
-                'UPDATE refs
-                 SET refs = MAX(0, refs + :delta),
-                     bytes = CASE WHEN :bytes > 0 THEN :bytes ELSE bytes END,
-                     updated_at = :updated
-                 WHERE hash = :hash'
-            );
-            $insert = $db->prepare(
-                'INSERT OR IGNORE INTO refs (hash, refs, bytes, updated_at)
-                 VALUES (:hash, :refs, :bytes, :updated)'
-            );
-            $peek = $db->prepare('SELECT refs FROM refs WHERE hash = :hash');
-            $now = time();
-            $dead = array();
-            foreach ($counts as $hash => $count) {
-                $hash = (string) $hash;
-                $count = (int) $count;
-                if ($count <= 0 || !preg_match('/^[a-f0-9]{64}$/', $hash)) {
-                    continue;
-                }
-                $change = $delta * $count;
-                $bytes = 0;
-                $file = $this->lyricDir . DIRECTORY_SEPARATOR . $hash . '.lrc';
-                if ($delta > 0 && is_file($file)) {
-                    $bytes = (int) @filesize($file);
-                }
-                $stmt->bindValue(':delta', $change, SQLITE3_INTEGER);
-                $stmt->bindValue(':bytes', $bytes, SQLITE3_INTEGER);
-                $stmt->bindValue(':updated', $now, SQLITE3_INTEGER);
-                $stmt->bindValue(':hash', $hash, SQLITE3_TEXT);
-                $stmt->execute();
-                $changed = $db->changes();
-                $stmt->reset();
-                if ($changed === 0 && $change > 0) {
-                    $insert->bindValue(':hash', $hash, SQLITE3_TEXT);
-                    $insert->bindValue(':refs', $change, SQLITE3_INTEGER);
-                    $insert->bindValue(':bytes', $bytes, SQLITE3_INTEGER);
-                    $insert->bindValue(':updated', $now, SQLITE3_INTEGER);
-                    $insert->execute();
-                    $insert->reset();
-                } elseif ($delta < 0 && $changed > 0) {
-                    $peek->bindValue(':hash', $hash, SQLITE3_TEXT);
-                    $row = $peek->execute()->fetchArray(SQLITE3_ASSOC);
-                    $peek->reset();
-                    if (!$row || (int) $row['refs'] <= 0) {
-                        $dead[] = $hash;
-                    }
-                }
-            }
-            $stmt->close();
-            $insert->close();
-            $peek->close();
+            $dead = $this->adjustRefsOn($db, $counts, $delta);
             $db->exec('COMMIT');
             foreach ($dead as $hash) {
                 $this->dropDeadLyric($hash);
@@ -521,8 +570,12 @@ class Store
     }
 
     /**
-     * 只依赖全局 refs 表清理：删除引用计数 <= 0 的条目及其歌词文件。
-     * 不扫描用户历史库；正常记录/清空历史时计数已经维护好。
+     * 清理死歌词：删除引用计数 <= 0 的条目及其歌词文件。
+     *
+     * 引用计数由 recordMany / clear 在同一个事务里维护，正常情况下这里只读 refs 表。
+     * 但历史版本和“直接删 store/<用户名>/”这类操作会让计数只增不减，
+     * 所以第一次清理（PRAGMA user_version < 1）会按各用户库里真实的 hash 统计重建一次，
+     * 之后只走 refs 表，不再扫用户库。
      */
     public function cleanLyrics()
     {
@@ -530,6 +583,15 @@ class Store
         $db = $this->lyricRefDb();
         if (!$db) {
             throw new \RuntimeException('歌词引用库不可用');
+        }
+
+        $removed = 0;
+        $bytes = 0;
+
+        $version = (int) $db->querySingle('PRAGMA user_version');
+        if ($version < 1) {
+            $this->rewriteRefs($db, $this->scanUserLyricCounts(), $removed, $bytes);
+            try { $db->exec('PRAGMA user_version = 1'); } catch (\Throwable $e) {}
         }
 
         $hashes = array();
@@ -542,8 +604,6 @@ class Store
         }
         $result->finalize();
 
-        $removed = 0;
-        $bytes = 0;
         foreach ($hashes as $hash) {
             $file = $this->lyricDir . DIRECTORY_SEPARATOR . $hash . '.lrc';
             $size = is_file($file) ? (int) @filesize($file) : 0;
@@ -555,6 +615,86 @@ class Store
 
         $remaining = (int) $db->querySingle('SELECT COUNT(*) FROM refs WHERE refs > 0');
         return array('removed' => $removed, 'bytes' => $bytes, 'remaining' => $remaining);
+    }
+
+    /**
+     * 统计所有用户库里仍然被引用的歌词 hash（只读计数，不取歌词正文）。
+     */
+    private function scanUserLyricCounts()
+    {
+        $root = dirname($this->lyricDir);
+        $counts = array();
+        foreach (glob($root . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . 'user-data.db') as $file) {
+            try {
+                $db = new \SQLite3($file, SQLITE3_OPEN_READONLY);
+                $db->busyTimeout(3000);
+                foreach (self::TABLES as $table) {
+                    $result = @$db->query(
+                        'SELECT lyrics, COUNT(*) AS c FROM ' . $table . " WHERE length(lyrics) = 64 GROUP BY lyrics"
+                    );
+                    if (!$result) {
+                        continue;
+                    }
+                    while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+                        $hash = (string) $row['lyrics'];
+                        if (!preg_match('/^[a-f0-9]{64}$/', $hash)) {
+                            continue;
+                        }
+                        $counts[$hash] = ($counts[$hash] ?? 0) + (int) $row['c'];
+                    }
+                    $result->finalize();
+                }
+                $db->close();
+            } catch (\Throwable $e) {
+            }
+        }
+        return $counts;
+    }
+
+    /**
+     * 用真实统计重写 refs 表，并删掉没人引用的歌词文件。
+     */
+    private function rewriteRefs(\SQLite3 $db, array $counts, &$removed, &$bytes)
+    {
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            $db->exec('DELETE FROM refs');
+            $insert = $db->prepare(
+                'INSERT INTO refs (hash, refs, bytes, updated_at) VALUES (:hash, :refs, :bytes, :updated)'
+            );
+            $now = time();
+            foreach ($counts as $hash => $refs) {
+                $refs = (int) $refs;
+                $hash = (string) $hash;
+                $file = $this->lyricDir . DIRECTORY_SEPARATOR . $hash . '.lrc';
+                if ($refs <= 0 || !is_file($file)) {
+                    continue;
+                }
+                $insert->bindValue(':hash', $hash, SQLITE3_TEXT);
+                $insert->bindValue(':refs', $refs, SQLITE3_INTEGER);
+                $insert->bindValue(':bytes', (int) @filesize($file), SQLITE3_INTEGER);
+                $insert->bindValue(':updated', $now, SQLITE3_INTEGER);
+                $insert->execute();
+                $insert->reset();
+            }
+            $insert->close();
+            $db->exec('COMMIT');
+        } catch (\Throwable $e) {
+            try { $db->exec('ROLLBACK'); } catch (\Throwable $e2) {}
+            throw $e;
+        }
+
+        foreach (glob($this->lyricDir . DIRECTORY_SEPARATOR . '*.lrc') as $file) {
+            $hash = basename($file, '.lrc');
+            if (isset($counts[$hash]) && (int) $counts[$hash] > 0) {
+                continue;
+            }
+            $size = (int) @filesize($file);
+            if (@unlink($file)) {
+                $removed++;
+                $bytes += $size;
+            }
+        }
     }
 
     private function insertOne(array $row)
@@ -786,15 +926,17 @@ class Store
     {
         if ($kind === 'all' || $kind === '') {
             $counts = $this->collectLyricCounts('all');
-            $deleted = 0;
-            foreach (self::TABLES as $table) {
-                $this->db->exec('DELETE FROM ' . $table);
+            $result = $this->clearInTransaction($counts, function () {
+                $deleted = 0;
+                foreach (self::TABLES as $table) {
+                    $this->db->exec('DELETE FROM ' . $table);
+                    $deleted += $this->db->changes();
+                }
+                $this->db->exec('DELETE FROM ' . self::QUERY_TABLE);
                 $deleted += $this->db->changes();
-            }
-            $this->db->exec('DELETE FROM ' . self::QUERY_TABLE);
-            $deleted += $this->db->changes();
-            $this->adjustRefs($counts, -1);
-            return $deleted;
+                return $deleted;
+            });
+            return $result['deleted'];
         }
         if ($kind === 'query') {
             $this->db->exec('DELETE FROM ' . self::QUERY_TABLE);
@@ -804,10 +946,42 @@ class Store
             throw new \InvalidArgumentException('未知的历史类型');
         }
         $counts = $this->collectLyricCounts($kind);
-        $this->db->exec('DELETE FROM ' . self::TABLES[$kind]);
-        $deleted = $this->db->changes();
-        $this->adjustRefs($counts, -1);
-        return $deleted;
+        $result = $this->clearInTransaction($counts, function () use ($kind) {
+            $this->db->exec('DELETE FROM ' . self::TABLES[$kind]);
+            return $this->db->changes();
+        });
+        return $result['deleted'];
+    }
+
+    /**
+     * 引用计数递减和历史删除放在同一个事务里，提交后再删归零的歌词文件。
+     *
+     * @return array{deleted:int,dead:array}
+     */
+    private function clearInTransaction(array $counts, callable $delete)
+    {
+        $atomic = $this->attachRefs();
+        $dead = array();
+        $deleted = 0;
+        $this->db->exec('BEGIN IMMEDIATE');
+        try {
+            if ($atomic && $counts) {
+                $dead = $this->adjustRefsOn($this->db, $counts, -1, 'lyricrefs.refs');
+            }
+            $deleted = (int) $delete();
+            $this->db->exec('COMMIT');
+        } catch (\Throwable $e) {
+            try { $this->db->exec('ROLLBACK'); } catch (\Throwable $e2) {}
+            throw $e;
+        }
+        if (!$atomic && $counts) {
+            $this->adjustRefs($counts, -1);
+        } else {
+            foreach ($dead as $hash) {
+                $this->dropDeadLyric($hash);
+            }
+        }
+        return array('deleted' => $deleted, 'dead' => $dead);
     }
 
     public function stats()
