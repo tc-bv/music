@@ -116,6 +116,7 @@ $(function() {
       showTrial: configValue('mc_show_trial', 'false') === 'true',
       show320Hint: configValue('mc_show_320_hint', 'false') === 'true',
       writeMeta: configValue('mc_write_meta', 'true') !== 'false',
+      metaFields: String(configValue('mc_meta_fields', 'title,artist,album_artist,album,year,track,length,lyrics,comment,encoder,source,cover')).split(',').filter(Boolean),
       trialThreshold: parseInt(configValue('mc_trial_threshold', '30'), 10) || 30,
       motion: configValue('mc_motion', 'full'),
       lang: configValue('ms_lang', 'auto'),
@@ -171,6 +172,10 @@ $(function() {
   $('#j-show-trial-toggle').prop('checked', settings.showTrial);
   $('#j-show-320-hint-toggle').prop('checked', settings.show320Hint);
   $('#j-write-meta-toggle').prop('checked', settings.writeMeta);
+  $('#j-meta-fields input[data-meta]').each(function() {
+      $(this).prop('checked', settings.metaFields.indexOf(this.getAttribute('data-meta')) !== -1);
+  });
+  $('#j-meta-fields').toggleClass('is-off', !settings.writeMeta);
   $('#j-trial-threshold').val(settings.trialThreshold);
   $('#j-motion').val(settings.motion);
   $('#j-language').val(settings.lang);
@@ -753,6 +758,22 @@ function getRandomVinyl() {
       return song.albumName || '';
   }
 
+  // 元数据写入项开关：settings.metaFields 里没提到的帧就不写
+  var MS_META_FIELDS = ['title', 'artist', 'album_artist', 'album', 'year', 'track', 'length', 'lyrics', 'comment', 'encoder', 'source', 'cover'];
+  function metaOn(name) {
+      var list = (settings && settings.metaFields) || MS_META_FIELDS;
+      return list.indexOf(name) !== -1;
+  }
+
+  // COMM 正文：版本 + 音源 + 码率，所有容器格式共用同一份文案
+  function msMetaComment(song, quality) {
+      var source = (song && (song.type || song.site)) || '';
+      var q = quality || (song && song.__quality) || '';
+      return 'Downloaded with Music-Searcher ' + (window.MC_VERSION || '') +
+          (source ? ' · source: ' + source : '') +
+          (q ? ' · quality: ' + q + 'k' : '');
+  }
+
   // LRC -> 纯文本（去掉时间轴与 [ar:] 这类元信息标签）
   function msLrcToPlain(lrc) {
       if (!lrc) return '';
@@ -793,25 +814,26 @@ function getRandomVinyl() {
       var source = song.type || song.site || '';
       var quality = quality || song.__quality || (song.url && song.url_320 && song.url === song.url_320 ? '320' : '128');
       var plainLrc = msLrcToPlain(song.lrc);
-      var comment = 'Downloaded with Music-Searcher ' + (window.MC_VERSION || '') +
-          (source ? ' · source: ' + source : '') +
-          (quality ? ' · quality: ' + quality + 'k' : '');
+      var seconds = parseInt(song.duration || song.play_duration || 0, 10) || 0;
+      var comment = msMetaComment(song, quality);
+      var on = metaOn;
       var frames = [
-          msTextFrame('TIT2', title),
-          msTextFrame('TPE1', artist),
-          msTextFrame('TPE2', artist),
-          msTextFrame('TALB', album),
-          msTextFrame('TYER', year ? String(year) : ''),
-          msTextFrame('TRCK', track ? String(track) : ''),
-          msTextFrameLatin('TSSE', 'Music-Searcher'),
-          msLangFrame('USLT', 'und', '', plainLrc),
-          msLangFrame('COMM', 'und', 'Music-Searcher', comment),
-          msTxxxFrame('Music-Searcher-Source', source),
-          msTxxxFrame('Music-Searcher-SongID', song.songid || ''),
-          msTxxxFrame('Music-Searcher-Quality', quality ? quality + 'k' : ''),
-          msTxxxFrame('Music-Searcher-Page', song.link || ''),
-          msApicFrame(coverBytes, coverMime)
-      ];
+          on('title') ? msTextFrame('TIT2', title) : null,
+          on('artist') ? msTextFrame('TPE1', artist) : null,
+          on('album_artist') ? msTextFrame('TPE2', artist) : null,
+          on('album') ? msTextFrame('TALB', album) : null,
+          on('year') ? msTextFrame('TYER', year ? String(year) : '') : null,
+          on('track') ? msTextFrame('TRCK', track ? String(track) : '') : null,
+          on('length') && seconds > 0 ? msTextFrameLatin('TLEN', String(seconds * 1000)) : null,
+          on('encoder') ? msTextFrameLatin('TSSE', 'Music-Searcher') : null,
+          on('lyrics') ? msLangFrame('USLT', 'und', '', plainLrc) : null,
+          on('comment') ? msLangFrame('COMM', 'und', 'Music-Searcher', comment) : null,
+          on('source') ? msTxxxFrame('Music-Searcher-Source', source) : null,
+          on('source') ? msTxxxFrame('Music-Searcher-SongID', song.songid || '') : null,
+          on('source') ? msTxxxFrame('Music-Searcher-Quality', quality ? quality + 'k' : '') : null,
+          on('source') ? msTxxxFrame('Music-Searcher-Page', song.link || '') : null,
+          on('cover') ? msApicFrame(coverBytes, coverMime) : null
+      ].filter(function (f) { return !!f && f.length; });
       var body = msBytesConcat(frames);
       var n = body.length;
       var head = new Uint8Array([
@@ -838,13 +860,96 @@ function getRandomVinyl() {
       });
   }
 
+  // 封面按歌曲缓存：一次下载里转码 + 写标签只取一次代理请求
+  function msGetCover(song) {
+      if (!song) return Promise.resolve(null);
+      if (song.__cover !== undefined) return Promise.resolve(song.__cover);
+      if (!metaOn('cover')) { song.__cover = null; return Promise.resolve(null); }
+      return msFetchCover(song.pic).catch(function () { return null; }).then(function (cover) {
+          song.__cover = cover || null;
+          return song.__cover;
+      });
+  }
+
+  // Vorbis Comment（Ogg / Opus / FLAC）：字段名固定，标签值必须是字符串
+  function msVorbisTags(song, quality, cover) {
+      var tags = {};
+      var title = song.title || song.name || '';
+      var artist = song.author || '';
+      var album = msAlbumName(song);
+      if (metaOn('title') && title) tags.title = String(title);
+      if (metaOn('artist') && artist) tags.artist = String(artist);
+      if (metaOn('album_artist') && artist) tags.albumArtist = String(artist);
+      if (metaOn('album') && album) tags.album = String(album);
+      if (metaOn('year')) {
+          var year = parseInt(song.year, 10);
+          if (year > 1000 && year < 3000) tags.date = new Date(Date.UTC(year, 0, 1));
+      }
+      if (metaOn('track')) {
+          var track = parseInt(song.track_no, 10);
+          if (track > 0) tags.trackNumber = track;
+      }
+      if (metaOn('lyrics')) {
+          var plain = msLrcToPlain(song.lrc);
+          if (plain) tags.lyrics = plain;
+      }
+      if (metaOn('comment')) tags.comment = msMetaComment(song, quality);
+      if (metaOn('cover') && cover && cover.bytes && cover.bytes.length) {
+          tags.images = [{ data: cover.bytes, mimeType: cover.mime || 'image/jpeg', kind: 'coverFront', description: 'Cover' }];
+      }
+      var raw = {};
+      if (metaOn('encoder')) raw['ENCODER'] = 'Music-Searcher';
+      if (metaOn('source')) {
+          raw['MUSIC-SEARCHER-SOURCE'] = String(song.type || song.site || '');
+          raw['MUSIC-SEARCHER-SONGID'] = String(song.songid || '');
+          raw['MUSIC-SEARCHER-QUALITY'] = quality ? quality + 'k' : '';
+          raw['MUSIC-SEARCHER-PAGE'] = String(song.link || '');
+      }
+      var last = {};
+      Object.keys(raw).forEach(function (key) { if (raw[key]) last[key] = raw[key]; });
+      if (Object.keys(last).length) tags.raw = last;
+      return tags;
+  }
+
+  // WAV：在 data 块前插一个 'id3 ' 块，音频字节原样搬运
+  function msWavPutId3(blob, song, quality) {
+      if (!settings.writeMeta || !blob || !song || !blob.arrayBuffer) return Promise.resolve(blob);
+      return msGetCover(song).then(function (cover) {
+          return blob.arrayBuffer().then(function (buffer) {
+              var src = new Uint8Array(buffer);
+              if (src.length < 44) return blob;
+              var view = new DataView(buffer);
+              var pos = 12, dataPos = -1;
+              while (pos + 8 <= src.length) {
+                  var id = String.fromCharCode(src[pos], src[pos + 1], src[pos + 2], src[pos + 3]);
+                  var size = view.getUint32(pos + 4, true);
+                  if (id === 'data') { dataPos = pos; break; }
+                  pos += 8 + size + (size & 1);
+              }
+              if (dataPos < 0) return blob;
+              var id3 = msBuildId3(song, cover ? cover.bytes : null, cover ? cover.mime : null, quality);
+              var pad = id3.length & 1;
+              var chunk = 8 + id3.length + pad;
+              var out = new Uint8Array(src.length + chunk);
+              out.set(src.subarray(0, dataPos), 0);
+              out[dataPos] = 0x69; out[dataPos + 1] = 0x64; out[dataPos + 2] = 0x33; out[dataPos + 3] = 0x20;
+              var oview = new DataView(out.buffer);
+              oview.setUint32(dataPos + 4, id3.length + pad, true);
+              out.set(id3, dataPos + 8);
+              out.set(src.subarray(dataPos), dataPos + 8 + id3.length + pad);
+              oview.setUint32(4, out.length - 8, true);
+              return new Blob([out], { type: 'audio/wav' });
+          });
+      }).catch(function () { return blob; });
+  }
+
   // 只在 mp3 上动手；flac / ogg / wav 保持原样
   // 任何一步出错都必须回退成原始 blob：写标签失败不能连累下载本身
   function writeMetadata(blob, song, quality) {
       if (!settings.writeMeta || !blob || !song) return Promise.resolve(blob);
       if (/\.(flac|ogg|wav)(\?|$)/i.test(song.url || '')) return Promise.resolve(blob);
       if (!blob.arrayBuffer) return Promise.resolve(blob);
-      var coverPromise = msFetchCover(song.pic).catch(function () { return null; });
+      var coverPromise = msGetCover(song);
       return coverPromise.then(function (cover) {
           return blob.arrayBuffer().then(function (buffer) {
               var tag = msBuildId3(song, cover ? cover.bytes : null, cover ? cover.mime : null, quality);
@@ -985,7 +1090,7 @@ function audioBufferToWavBlob(audioBuffer, sampleRate, numChannels, bitDepth) {
     return new Blob([buffer], { type: 'audio/wav' });
 }
 
-async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) {
+async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress, tags) {
     if (typeof Mediabunny === 'undefined') throw new Error('Mediabunny 未加载');
     if (typeof MediabunnyFlacEncoder === 'undefined') throw new Error('FLAC 扩展未加载');
     MediabunnyFlacEncoder.registerFlacEncoder();
@@ -997,12 +1102,14 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
     var output = new Output({ format: new FlacOutputFormat(), target: new BufferTarget() });
     var conversion = await Conversion.init({ input, output, audio: { codec: 'flac', sampleRate: sampleRate, numberOfChannels: numChannels, bitDepth: bitDepth } });
     if (!conversion.isValid) throw new Error('不支持 FLAC 编码');
+    // Conversion.init 要求 output 是“干净”的，标签必须在 init 之后、execute 之前设
+    if (tags && Object.keys(tags).length) output.setMetadataTags(tags);
     conversion.onProgress = function(progress) { if (onProgress) onProgress(progress * 100); };
     await conversion.execute();
     return new Blob([output.target.buffer], { type: 'audio/flac' });
 }
 
-  async function transcodeToOpus(sourceUrl, sampleRate, bitrate, channels, onPull, onTrans) {
+  async function transcodeToOpus(sourceUrl, sampleRate, bitrate, channels, onPull, onTrans, tags) {
       var sourceBlob = await fetchBlob(sourceUrl, onPull);
       if (onTrans) onTrans(0, '初始化编码器...');
       const { Input, Output, Conversion, ALL_FORMATS, BlobSource, OggOutputFormat, BufferTarget } = window.Mediabunny;
@@ -1012,6 +1119,7 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
       if (bitrate > 0) { audioConfig.bitrate = bitrate * 1000; audioConfig.bitrateMode = 'constant'; } else { audioConfig.bitrateMode = 'variable'; }
       const conversion = await Conversion.init({ input, output, audio: audioConfig });
       if (!conversion.isValid) throw new Error('不支持 Opus');
+      if (tags && Object.keys(tags).length) output.setMetadataTags(tags);
       conversion.onProgress = function(progress) { if (onTrans) onTrans(Math.floor(progress * 100), '转码中 ' + (progress * 100).toFixed(1) + '%'); };
       await conversion.execute();
       return new Blob([output.target.buffer], { type: 'audio/ogg' });
@@ -1032,25 +1140,33 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
   }
 
   async function processSingle(item, baseName, progressCallbacks) {
-      var sourceUrl = (settings.use320ForTranscode && item.url_320) ? item.url_320 : item.url;
+      var use320 = !!(settings.use320ForTranscode && item.url_320);
+      var sourceUrl = use320 ? item.url_320 : item.url;
+      var qualityUsed = use320 ? '320' : '128';
       var ext = settings.fmt;
       var finalBlob = null;
       var sampleRate = parseInt(settings.sr, 10) || 48000;
       var bitrate = parseInt(settings.br, 10) || 0;
       var channels = parseInt(settings.ch, 10) || 2;
-      
+      var tags = null;
+      if (settings.writeMeta) {
+          tags = msVorbisTags(item, qualityUsed, await msGetCover(item));
+      }
+
       if (ext === 'opus') {
-          finalBlob = await transcodeToOpus(sourceUrl, sampleRate, bitrate, channels, progressCallbacks.onPull, progressCallbacks.onTrans);
+          finalBlob = await transcodeToOpus(sourceUrl, sampleRate, bitrate, channels, progressCallbacks.onPull, progressCallbacks.onTrans, tags);
       } else if (ext === 'mp3') {
           finalBlob = await transcodeToMp3(sourceUrl, sampleRate, bitrate, channels, progressCallbacks.onPull, progressCallbacks.onTrans);
+          finalBlob = await writeMetadata(finalBlob, item, qualityUsed);
       } else {
           var rawBlob = await fetchBlob(sourceUrl, progressCallbacks.onPull);
           progressCallbacks.onTrans(0, '正在解码 PCM...');
           var audioBuffer = await decodeAudioToPCM(rawBlob);
           if (ext === 'wav') {
               finalBlob = encodeWAV(audioBuffer, sampleRate, channels, settings.depth, function(p) { progressCallbacks.onTrans(p, '编码 WAV 中 ' + Math.floor(p) + '%'); });
+              finalBlob = await msWavPutId3(finalBlob, item, qualityUsed);
           } else if (ext === 'flac') {
-              finalBlob = await encodeFLAC(audioBuffer, sampleRate, channels, settings.depth, function(p) { progressCallbacks.onTrans(p, '编码 FLAC 中 ' + Math.floor(p) + '%'); });
+              finalBlob = await encodeFLAC(audioBuffer, sampleRate, channels, settings.depth, function(p) { progressCallbacks.onTrans(p, '编码 FLAC 中 ' + Math.floor(p) + '%'); }, tags);
           }
       }
       saveBlobAsFile(finalBlob, baseName + '.' + ext);
@@ -1159,6 +1275,13 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
   $('#j-write-meta-toggle').on('change', function() {
       settings.writeMeta = $(this).prop('checked');
       configStore('mc_write_meta', settings.writeMeta);
+      $('#j-meta-fields').toggleClass('is-off', !settings.writeMeta);
+  });
+  $('#j-meta-fields').on('change', 'input[data-meta]', function() {
+      var list = [];
+      $('#j-meta-fields input[data-meta]').each(function() { if (this.checked) list.push(this.getAttribute('data-meta')); });
+      settings.metaFields = list;
+      configStore('mc_meta_fields', list.join(','));
   });
   $('#j-trial-threshold').on('input change', function() {
       var value = parseInt($(this).val(), 10);
@@ -1212,7 +1335,7 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
       var data = playerList[player.playIndex];
       if(!data || !data.url) return showToast(L('alert.needSong', '请先解析并播放该歌曲'));
       if (downloadList.some(function(i){ return i.songid === data.songid; })) return showToast(L('download.inList', '已在列表中'));
-      downloadList.push({ songid: data.songid, title: data.title, author: data.author, type: data.type, url: (data.__url128 || data.url), url_320: data.url_320 || '', lrc: data.lrc, link: data.link || '', pic: data.pic || '' });
+      downloadList.push({ songid: data.songid, title: data.title, author: data.author, type: data.type, url: (data.__url128 || data.url), url_320: data.url_320 || '', lrc: data.lrc, link: data.link || '', pic: data.pic || '', album: data.album || '', year: data.year || '', track_no: data.track_no || '' });
       updateDownloadUI(); saveListToLocal(); showToast(L('download.added', '已加入下载列表！'));
   });
 
@@ -1328,29 +1451,62 @@ async function encodeFLAC(audioBuffer, sampleRate, channels, depth, onProgress) 
   $('#j-download-all-320').on('click', function () { startQueue('320'); });
 
   $('#j-transcode-all').on('click', function() {
-      if (downloadList.length === 0) return;
+      if (downloadList.length === 0 || dlState.running) return;
       var total = downloadList.length; var current = 0;
       var $progress = $('#j-download-progress'); var $btn = $(this);
+      dlState.running = true;
       $btn.prop('disabled', true).text('处理队列执行中...');
-      $progress.show().text('准备中...');
+      $('#j-dl-start, #j-download-all-128, #j-download-all-320').prop('disabled', true);
+      $progress.show().text(L('download.preparing', '准备中...'));
+      downloadList.forEach(function (it) { it.__pct = 0; it.__err = ''; });
+      setRowBar(0, 0); setOverall(0, 0, L('download.preparing', '准备中...'));
+
+      // 拉取占 0-50%，编码占 50-100%，行内与总进度同步推进
+      function markRow(pct, label) {
+          downloadList[current].__pct = pct;
+          setRowBar(current, pct);
+          setOverall(current, pct, label);
+      }
 
       function processNext() {
           if (current >= total) {
+              dlState.running = false;
               $progress.text('全部处理完成！');
               setTimeout(function() { $progress.fadeOut(); }, 2000);
               $btn.prop('disabled', false).html('<i class="am-icon-cogs"></i> 批量转码列表中所有');
+              $('#j-dl-start, #j-download-all-128, #j-download-all-320').prop('disabled', false);
+              setOverall(total, 0, L('download.allDone', '全部完成'));
+              saveListToLocal();
               return;
           }
           var item = downloadList[current];
           var suffix = (settings.fmt === 'opus' || settings.fmt === 'mp3') ? ((settings.br == 0) ? 'VBR' : settings.br + 'k') : settings.sr + 'Hz_' + settings.depth;
           var filename = generateFileName(item, suffix);
+          var rowLabel = '[' + (current + 1) + '/' + total + '] ' + item.title;
+          markRow(0, rowLabel);
           $progress.text('[' + (current + 1) + '/' + total + '] 准备处理: ' + item.title);
 
           processSingle(item, filename, {
-              onPull: function(p, txt) { $progress.text('[' + (current + 1) + '/' + total + '] ' + txt); },
-              onTrans: function(p, txt) { $progress.text('[' + (current + 1) + '/' + total + '] ' + txt); }
-          }).then(function() { recordHistory('download', item, { quality: 'transcode:' + settings.fmt + '/' + suffix }); current++; processNext(); })
-          .catch(function(err) { console.error(item.title, err); current++; processNext(); });
+              onPull: function(p, txt) {
+                  markRow(Math.min(50, (p || 0) * 0.5), rowLabel + ' · ' + (txt || ''));
+                  $progress.text('[' + (current + 1) + '/' + total + '] ' + (txt || ''));
+              },
+              onTrans: function(p, txt) {
+                  markRow(50 + Math.min(50, (p || 0) * 0.5), rowLabel + ' · ' + (txt || ''));
+                  $progress.text('[' + (current + 1) + '/' + total + '] ' + (txt || ''));
+              }
+          }).then(function() {
+              recordHistory('download', item, { quality: 'transcode:' + settings.fmt + '/' + suffix });
+              item.__pct = 100;
+              setRowBar(current, 100);
+              current++; setOverall(current, 0, ''); processNext();
+          })
+          .catch(function(err) {
+              console.error(item.title, err);
+              item.__err = (err && err.message) || '转码失败';
+              setRowBar(current, item.__pct || 0, item.__err);
+              current++; setOverall(current, 0, ''); processNext();
+          });
       }
       processNext();
   });

@@ -662,7 +662,7 @@ if (!in_array($ms_motion, array('more', 'full', 'lite', 'none'), true)) {
       }
     </script>
     <script src="static/js/history.js?v=2.8.1"></script>
-    <script src="static/js/music.js?v=2.10.1"></script>
+    <script src="static/js/music.js?v=2.10.4"></script>
 </body>
 </html>
 

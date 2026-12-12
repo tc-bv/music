@@ -62,7 +62,7 @@ npx @neteasecloudmusicapienhanced/api@4.41.1
 - 设置里可直接切换**主题**（跟随系统 / 亮色 / 暗色），与顶栏按钮、外观弹窗三处状态同步。
 - 刻意不用 `backdrop-filter`：Chromium 下 `fixed` 弹窗叠背景模糊会丢掉整块合成（表现为“只画出一条标题栏”），模糊交给遮罩的实色渐变，弹窗本体用实底保证内容一定可见。
 - 经典界面（`?classic=1`）同样接入语言包，切换语言后标题、帮助、免责声明、全局设置一起变。
-- 新增播放相关设置：有 320k 时用 320k 播放（默认开，链接有时效，失效自动回退 128k）、显示无法播放的歌曲（默认关）、显示试听歌曲（默认关）、试听阈值（默认 30 秒）、显示 320k 同源提示（默认关，开启后 320k 段会标注“与 128k 指向同一文件”）、下载时写入歌曲元数据（默认开，写入标题 / 歌手 / 专辑歌手 / 专辑 / 年份 / 音轨号 / 歌词 / 来源注释 / 封面）。
+- 新增播放相关设置：有 320k 时用 320k 播放（默认开，链接有时效，失效自动回退 128k）、显示无法播放的歌曲（默认关）、显示试听歌曲（默认关）、试听阈值（默认 30 秒）、显示 320k 同源提示（默认关，开启后 320k 段会标注“与 128k 指向同一文件”）、下载时写入歌曲元数据（默认开）。元数据可逐项勾选，写入项为标题 `TIT2` / 歌手 `TPE1` / 专辑歌手 `TPE2` / 专辑 `TALB` / 年份 `TYER` / 音轨号 `TRCK` / 时长 `TLEN` / 歌词 `USLT` / 来源注释 `COMM` / 编码器 `TSSE` / 音源信息 `TXXX`（音源、歌曲 ID、码率、页面）/ 封面 `APIC`，关掉的项不会写入，关掉封面也不再请求封面代理；转码输出同样写入（mp3 / wav 用 ID3v2.3，opus / flac 用 Vorbis Comment 与内嵌封面）。
 - 网易云搜索结果带 5 分钟文件缓存（`store/cache/search`），同关键词翻页、回退不再重复打接口；请求同时开启 gzip 与连接复用。
 - “新搜索”不再是硬切，改为与新界面一致的平滑过渡。
 - 历史弹窗支持在历史里搜索；清空历史时顺带清理引用计数归零的歌词。
@@ -145,7 +145,7 @@ php -S 127.0.0.1:8099 router.php
 - The theme (system / light / dark) can be switched right inside Settings and stays in sync with the top-bar button and the appearance dialog.
 - `backdrop-filter` is deliberately avoided: in Chromium a `fixed` modal over a blurred backdrop loses its compositing layer (symptom: only the title bar gets painted). Blur lives on the overlay's solid gradient, and the modal itself uses a solid surface so its content always renders.
 - The classic interface (`?classic=1`) is localised too: titles, help, disclaimer and global settings follow the language setting.
-- Playback settings: prefer 320k when available (on by default, link is time-limited and falls back to 128k), show unplayable tracks (off), show trial previews (off), trial threshold (30s by default), show the “same file as 128k” hint for 320k links (off), write song metadata on download (on by default: title / artist / album artist / album / year / track / lyrics / source comment / cover).
+- Playback settings: prefer 320k when available (on by default, link is time-limited and falls back to 128k), show unplayable tracks (off), show trial previews (off), trial threshold (30s by default), show the “same file as 128k” hint for 320k links (off), write song metadata on download (on by default). Every field can be toggled individually: title `TIT2`, artist `TPE1`, album artist `TPE2`, album `TALB`, year `TYER`, track `TRCK`, length `TLEN`, lyrics `USLT`, source comment `COMM`, encoder `TSSE`, source info `TXXX` (source, song ID, bitrate, page), cover `APIC`. Disabled fields are skipped, and turning off the cover also skips the cover proxy request. Transcoded output is tagged too (ID3v2.3 for mp3 / wav, Vorbis comments plus embedded cover for opus / flac).
 - NetEase results are cached to `store/cache/search` for 5 minutes, so paging back and forth on the same keyword no longer re-hits the API; requests use gzip and connection reuse.
 - “New search” now transitions smoothly instead of hard-switching.
 - The history dialog supports searching inside history; clearing history also purges lyrics whose refcount hit zero.

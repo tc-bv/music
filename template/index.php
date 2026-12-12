@@ -50,7 +50,7 @@ $ms_langs = i18n::available();
   <link rel="preload" href="static/fonts/fontawesome-webfont.woff?v=4.3.0" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="static/css/amazeui.min.css?v=2.7.0">
   <link rel="stylesheet" href="static/css/APlayer.min.css">
-  <link rel="stylesheet" href="static/css/app.css?v=3.2.2">
+  <link rel="stylesheet" href="static/css/app.css?v=3.2.3">
   <link rel="stylesheet" id="ms-skin-css" href="appearance/config/<?php echo htmlspecialchars($ms_skin, ENT_QUOTES, 'UTF-8'); ?>/appearance.css?v=2.3.0">
   <script>
     (function () {
@@ -405,6 +405,14 @@ $ms_langs = i18n::available();
         <label class="ms-inline-setting"><input type="checkbox" id="j-play-320-toggle"> <?php echo ms_t('settings.play320'); ?></label>
         <label class="ms-inline-setting"><input type="checkbox" id="j-show-320-hint-toggle"> <?php echo ms_t('settings.show320Hint'); ?></label>
         <label class="ms-inline-setting"><input type="checkbox" id="j-write-meta-toggle"> <?php echo ms_t('settings.writeMeta'); ?></label>
+        <div class="ms-meta-fields" id="j-meta-fields">
+          <div class="ms-meta-fields-head"><span><?php echo ms_t('settings.metaFields'); ?></span></div>
+          <div class="ms-meta-grid">
+            <?php foreach (array('title', 'artist', 'album_artist', 'album', 'year', 'track', 'length', 'lyrics', 'comment', 'encoder', 'source', 'cover') as $ms_meta_key) { ?>
+              <label class="ms-meta-item"><input type="checkbox" data-meta="<?php echo $ms_meta_key; ?>"> <?php echo ms_t('meta.' . $ms_meta_key); ?></label>
+            <?php } ?>
+          </div>
+        </div>
         <label class="ms-inline-setting"><input type="checkbox" id="j-autoplay-toggle"> <?php echo ms_t('settings.autoplay'); ?></label>
         <div class="ms-setting-row ms-setting-row--wrap">
           <label class="ms-inline-setting"><input type="checkbox" id="j-show-unplayable-toggle"> <?php echo ms_t('settings.showUnplayable'); ?></label>
@@ -598,7 +606,7 @@ $ms_langs = i18n::available();
   </script>
   <script src="static/js/history.js?v=2.9.1"></script>
   <script src="static/js/app/ui.js?v=2.10.2"></script>
-  <script src="static/js/music.js?v=2.10.1"></script>
+  <script src="static/js/music.js?v=2.10.4"></script>
 </body>
 </html>
 

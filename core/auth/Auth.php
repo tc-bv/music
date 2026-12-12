@@ -73,6 +73,7 @@ class Auth
             'mc_show_trial' => 'false',
             'mc_show_320_hint' => 'false',
         'mc_write_meta' => 'true',
+            'mc_meta_fields' => 'title,artist,album_artist,album,year,track,length,lyrics,comment,encoder,source,cover',
             'mc_trial_threshold' => '30',
             'mc_page_size' => '10',
             'mc_volume' => '0.8',

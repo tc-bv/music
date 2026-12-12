@@ -1731,3 +1731,12 @@ body.ms-app .ms-confirm-modal { z-index: 130 !important; }
 .ms-dl-row.is-dragging { cursor: grabbing; }
 .ms-dl-thumb.is-empty { display: block; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent-2) 22%, transparent)); }
 .ms-dl-thumb.is-empty::after { content: "♪"; display: grid; place-items: center; height: 100%; color: rgba(255, 255, 255, .78); font-size: 16px; }
+
+/* ===== 元数据细项开关：跟随“写入元数据”主开关，主开关关掉时整块变灰不可点 ===== */
+.ms-meta-fields { margin: -2px 0 10px; padding: 11px 14px; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface-solid) 55%, transparent); transition: opacity .18s ease, filter .18s ease; }
+.ms-meta-fields.is-off { opacity: .45; filter: saturate(.4); pointer-events: none; }
+.ms-meta-fields-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: var(--faint); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.ms-meta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 14px; }
+.ms-meta-item { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ms-meta-item input[type="checkbox"] { width: auto; height: auto; margin: 0; accent-color: var(--accent); }
+@media (max-width: 720px) { .ms-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
